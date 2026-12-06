@@ -140,3 +140,10 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
+
+
+# RabbitMQ : désactivé par défaut tant que l'adresse du broker n'est pas connue.
+RABBITMQ_ENABLED = os.environ.get("RABBITMQ_ENABLED", "0") == "1"
+RABBITMQ_URL = os.environ.get("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/%2F")
+RABBITMQ_EXCHANGE = os.environ.get("RABBITMQ_EXCHANGE", "immo.events")
+
