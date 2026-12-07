@@ -1,4 +1,7 @@
-from rest_framework import exceptions
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
+from rest_framework import exceptions, serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import Agency, User
@@ -7,19 +10,17 @@ from .models import Agency, User
 class LoginSerializer(TokenObtainPairSerializer):
     """Connexion : le jeton contient user_id, role et agency_id."""
 
-
     @classmethod
     def get_token(cls, user):
-        token = super().get_token(user) #contient déjà user_id
+        token = super().get_token(user)  # contient déjà user_id
         token["role"] = user.role
         token["agency_id"] = str(user.agency_id) if user.agency_id else None
         return token
 
-
-    def validates(self, attrs):
+    def validate(self, attrs):
         data = super().validate(attrs)
         user = self.user
-        # Seule une agence validée (active) peut se connecter
+        # Seule une agence validée (active) peut se connecter.
         if user.role != User.Role.SUPER_ADMIN:
             if user.agency.status != Agency.Status.ACTIVE:
                 raise exceptions.AuthenticationFailed(
@@ -28,4 +29,60 @@ class LoginSerializer(TokenObtainPairSerializer):
         return data
 
 
+class AgencySerializer(serializers.ModelSerializer):
+    """Lecture d'une agence (utilisé par le super administrateur)."""
 
+    class Meta:
+        model = Agency
+        fields = ["id", "name", "address", "phone", "email", "status", "created_at"]
+        read_only_fields = fields
+
+
+class AgencyRegistrationSerializer(serializers.Serializer):
+    """Inscription : crée l'agence (en attente) et son administrateur."""
+
+    agency_name = serializers.CharField(max_length=150)
+    agency_address = serializers.CharField(max_length=255, required=False, allow_blank=True)
+    agency_phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    agency_email = serializers.EmailField(required=False, allow_blank=True)
+    admin_username = serializers.CharField(max_length=150)
+    admin_email = serializers.EmailField()
+    admin_password = serializers.CharField(write_only=True)
+
+    def validate_admin_username(self, value):
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError("Ce nom d'utilisateur existe déjà.")
+        return value
+
+    def validate_admin_email(self, value):
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError("Cet email est déjà utilisé.")
+        return value
+
+    def validate_admin_password(self, value):
+        try:
+            validate_password(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(list(exc.messages))
+        return value
+
+    def create(self, validated_data):
+        # Tout ou rien : si la création de l'admin échoue, l'agence n'est pas créée.
+        with transaction.atomic():
+            agency = Agency.objects.create(
+                name=validated_data["agency_name"],
+                address=validated_data.get("agency_address", ""),
+                phone=validated_data.get("agency_phone", ""),
+                email=validated_data.get("agency_email", ""),
+            )
+            User.objects.create_user(
+                username=validated_data["admin_username"],
+                email=validated_data["admin_email"],
+                password=validated_data["admin_password"],
+                role=User.Role.ADMIN,
+                agency=agency,
+            )
+        return agency
+
+    def to_representation(self, agency):
+        return AgencySerializer(agency).data
