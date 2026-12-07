@@ -1,10 +1,16 @@
 import time
 import uuid
-
+import json
 import jwt
 import pytest
+
+from types import SimpleNamespace
+from unittest import mock
+
 from django.conf import settings
 from rest_framework.test import APIClient
+from .events import publish_event
+
 
 pytestmark = pytest.mark.django_db
 
@@ -96,3 +102,64 @@ def test_archive_changes_status():
     resp = make_client(AGENCY_A).post(f"{URL}{created.json()['id']}/archive/")
     assert resp.status_code == 200
     assert resp.json()["status"] == "archived"
+
+
+
+def test_create_publishes_property_created():
+    with mock.patch("properties.views.publish_event") as publish:
+        resp = make_client(AGENCY_A).post(URL, body(), format="json")
+    assert resp.status_code == 201
+    publish.assert_called_once()
+    routing_key, prop = publish.call_args[0]
+    assert routing_key == "property.created"
+    assert str(prop.id) == resp.json()["id"]
+    assert str(prop.agency_id) == AGENCY_A
+
+def test_update_publishes_property_updated():
+    created = make_client(AGENCY_A).post(URL, body(), format="json")
+    with mock.patch("properties.views.publish_event") as publish:
+        resp = make_client(AGENCY_A).patch(
+            f"{URL}{created.json()['id']}/", {"city": "Oran"}, format="json"
+        )
+    assert resp.status_code == 200
+    assert publish.call_args[0][0] == "property.updated"
+
+
+def test_archive_publishes_property_updated():
+    created = make_client(AGENCY_A).post(URL, body(), format="json")
+    with mock.patch("properties.views.publish_event") as publish:
+        resp = make_client(AGENCY_A).post(f"{URL}{created.json()['id']}/archive/")
+    assert resp.status_code == 200
+    assert publish.call_args[0][0] == "property.updated"
+
+def test_message_content(settings):
+    settings.RABBITMQ_ENABLED = True
+    prop = SimpleNamespace(id=uuid.uuid4(), agency_id=uuid.uuid4())
+    with mock.patch("properties.events.pika.BlockingConnection") as connection:
+        assert publish_event("property.created", prop) is True
+    channel = connection.return_value.channel.return_value
+    sent = channel.basic_publish.call_args.kwargs
+    assert sent["exchange"] == "immo.events"
+    assert sent["routing_key"] == "property.created"
+    message = json.loads(sent["body"])
+    assert message["agency_id"] == str(prop.agency_id)
+    assert message["property_id"] == str(prop.id)
+    assert "event_id" in message
+
+def test_disabled_rabbitmq_sends_nothing(settings):
+    settings.RABBITMQ_ENABLED = False
+    prop = SimpleNamespace(id=uuid.uuid4(), agency_id=uuid.uuid4())
+    assert publish_event("property.created", prop) is False
+
+def test_unreachable_broker_does_not_raise(settings):
+    settings.RABBITMQ_ENABLED = True
+    settings.RABBITMQ_URL = "amqp://guest:guest@127.0.0.1:1/%2F"  # personne n'écoute
+    prop = SimpleNamespace(id=uuid.uuid4(), agency_id=uuid.uuid4())
+    assert publish_event("property.created", prop) is False
+
+
+def test_creation_works_when_broker_is_down(settings):
+    settings.RABBITMQ_ENABLED = True
+    settings.RABBITMQ_URL = "amqp://guest:guest@127.0.0.1:1/%2F"
+    resp = make_client(AGENCY_A).post(URL, body(), format="json")
+    assert resp.status_code == 201
