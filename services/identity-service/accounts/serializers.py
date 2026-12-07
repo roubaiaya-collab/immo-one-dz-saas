@@ -86,3 +86,65 @@ class AgencyRegistrationSerializer(serializers.Serializer):
 
     def to_representation(self, agency):
         return AgencySerializer(agency).data
+
+
+ALLOWED_EMPLOYEE_ROLES = [User.Role.ADMIN, User.Role.MANAGER, User.Role.AGENT]
+
+
+class EmployeeSerializer(serializers.ModelSerializer):
+    """Lecture et modification d'un employé (le nom d'utilisateur ne change pas)."""
+
+    class Meta:
+        model = User
+        fields = [
+            "id", "username", "email", "first_name", "last_name",
+            "role", "is_active", "date_joined",
+        ]
+        read_only_fields = ["id", "username", "is_active", "date_joined"]
+
+    def validate_role(self, value):
+        if value not in ALLOWED_EMPLOYEE_ROLES:
+            raise serializers.ValidationError("Rôle non autorisé.")
+        request = self.context.get("request")
+        if (
+            self.instance
+            and request
+            and self.instance.pk == request.user.pk
+            and value != self.instance.role
+        ):
+            raise serializers.ValidationError(
+                "Vous ne pouvez pas changer votre propre rôle."
+            )
+        return value
+
+
+class EmployeeCreateSerializer(serializers.ModelSerializer):
+    """Creation d'un employé : l'agence est celle de l'admin connecté."""
+
+
+    password = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = User
+        fields = [
+            "id", "username", "email", "first_name", "last_name", "role", "password",
+        ]
+        read_only_fields = ["id"]
+
+    def validate_role(self, value):
+        if value not in ALLOWED_EMPLOYEE_ROLES:
+            raise serializers.ValidationError("Rôle non autorisé.")
+        return value
+
+    def validate_password(self, value):
+        try:
+            validate_password(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(list(exc.messages))
+        return value
+
+    def create(self, validated_data):
+        agency = self.context["request"].user.agency
+        return User.objects.create_user(agency=agency, **validated_data)
+
+
