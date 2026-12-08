@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import Agency, User, Plan, Payment
-from .permissions import IsSuperAdmin, IsAgencyAdmin, IsManagerOrAdmin
+from .permissions import IsSuperAdmin, IsAgencyAdmin, IsManagerOrAdmin, IsAgencyMember
 from .serializers import (
     AgencyRegistrationSerializer,
     AgencySerializer,
@@ -128,7 +128,7 @@ class PlanViewSet(viewsets.ReadOnlyModelViewSet):
 class SubscriptionView(APIView):
     """Forfait en vigueur de l'agence et nombre d'agents actifs."""
 
-    permission_classes = [IsManagerOrAdmin]
+    permission_classes = [IsAgencyMember]
 
     def get(self, request):
         agency = request.user.agency
