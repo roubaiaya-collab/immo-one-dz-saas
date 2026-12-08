@@ -5,7 +5,10 @@ from types import SimpleNamespace
 import pytest
 from rest_framework.test import APIClient
 
-from .models import Agency, User
+from datetime import timedelta
+from django.utils import timezone
+
+from .models import Agency, User, Payment, Plan, Subscription
 
 PASSWORD = "MotDePasse2026!"
 URL = "/api/v1/employees/"
@@ -112,3 +115,123 @@ def test_admin_cannot_change_own_role(world):
         f"{URL}{world.admin_a.id}/", {"role": "agent"}, format="json"
     )
     assert resp.status_code == 400
+
+
+
+@pytest.fixture
+def plans(db):
+    starter = Plan.objects.create(
+        code="starter", name="Starter", price=5000, max_agents=3, max_properties=20
+    )
+    pro = Plan.objects.create(
+        code="pro", name="Pro", price=15000, max_agents=10, max_properties=200
+    )
+    return SimpleNamespace(starter=starter, pro=pro)
+
+
+def new_employee(username="nouveau"):
+    return {
+        "username": username,
+        "email": f"{username}@test.dz",
+        "password": PASSWORD,
+        "role": "agent",
+    }
+
+
+def pay(client, plan_code, result):
+    created = client.post("/api/v1/payments/", {"plan": plan_code}, format="json")
+    assert created.status_code == 201
+    return client.post(
+        f"/api/v1/payments/{created.json()['id']}/simulate/",
+        {"result": result},
+        format="json",
+    )
+
+
+def test_plans_are_listed_by_price(world, plans):
+    resp = client_for(world.admin_a).get("/api/v1/plans/")
+    assert resp.status_code == 200
+    assert [p["code"] for p in resp.json()] == ["starter", "pro"]
+
+
+def test_successful_payment_activates_the_plan(world, plans):
+    client = client_for(world.admin_a)
+    resp = pay(client, "pro", "success")
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "paid"
+    assert resp.json()["invoice_number"].startswith("FAC-")
+    sub = client.get("/api/v1/subscription/").json()
+    assert sub["subscribed"] is True
+    assert sub["plan"]["code"] == "pro"
+
+
+def test_failed_payment_does_not_activate_the_plan(world, plans):
+    client = client_for(world.admin_a)
+    resp = pay(client, "pro", "failure")
+    assert resp.json()["status"] == "failed"
+    sub = client.get("/api/v1/subscription/").json()
+    assert sub["subscribed"] is False
+    assert sub["plan"]["code"] == "starter"
+
+
+def test_payment_cannot_be_settled_twice(world, plans):
+    client = client_for(world.admin_a)
+    created = client.post("/api/v1/payments/", {"plan": "pro"}, format="json")
+    url = f"/api/v1/payments/{created.json()['id']}/simulate/"
+    assert client.post(url, {"result": "success"}, format="json").status_code == 200
+    assert client.post(url, {"result": "success"}, format="json").status_code == 400
+
+
+def test_only_agency_admin_can_pay(world, plans):
+    for user in (world.manager_a, world.agent_a, world.super_admin):
+        resp = client_for(user).post("/api/v1/payments/", {"plan": "pro"}, format="json")
+        assert resp.status_code == 403
+
+
+def test_payment_of_other_agency_is_404(world, plans):
+    created = client_for(world.admin_b).post(
+        "/api/v1/payments/", {"plan": "pro"}, format="json"
+    )
+    url = f"/api/v1/payments/{created.json()['id']}/"
+    client = client_for(world.admin_a)
+    assert client.get(url).status_code == 404
+    assert client.post(f"{url}simulate/", {"result": "success"}, format="json").status_code == 404
+    assert Payment.objects.get(pk=created.json()["id"]).status == "pending"
+
+
+def test_cannot_pick_plan_smaller_than_current_staff(world, plans):
+    Plan.objects.create(
+        code="tiny", name="Tiny", price=1000, max_agents=2, max_properties=5
+    )
+    resp = client_for(world.admin_a).post(
+        "/api/v1/payments/", {"plan": "tiny"}, format="json"
+    )
+    assert resp.status_code == 400
+
+
+def test_employee_limit_follows_the_plan(world, plans):
+    client = client_for(world.admin_a)
+    # Starter autorise 3 agents : l'agence A en a déjà 3 actifs.
+    assert client.post(URL, new_employee("un"), format="json").status_code == 400
+    now = timezone.now()
+    Subscription.objects.create(
+        agency=world.agency_a,
+        plan=plans.pro,
+        started_at=now,
+        ends_at=now + timedelta(days=30),
+    )
+    assert client.post(URL, new_employee("un"), format="json").status_code == 201
+
+
+def test_expired_subscription_falls_back_to_starter(world, plans):
+    now = timezone.now()
+    Subscription.objects.create(
+        agency=world.agency_a,
+        plan=plans.pro,
+        started_at=now - timedelta(days=60),
+        ends_at=now - timedelta(days=30),
+    )
+    sub = client_for(world.admin_a).get("/api/v1/subscription/").json()
+    assert sub["subscribed"] is False
+    assert sub["plan"]["code"] == "starter"
+
