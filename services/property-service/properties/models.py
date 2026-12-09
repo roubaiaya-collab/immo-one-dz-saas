@@ -57,3 +57,25 @@ class Property(models.Model):
 
     def __str__(self):
         return f"{self.reference} ({self.city})"
+
+
+
+def photo_path(instance, filename):
+    return f"properties/{instance.agency_id}/{filename}"
+
+
+class PropertyMedia(models.Model):
+    """Photo d'un bien."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    agency_id = models.UUIDField(db_index=True)
+    property = models.ForeignKey(
+        Property, on_delete=models.CASCADE, related_name="media"
+    )
+    file = models.ImageField(upload_to=photo_path)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+
