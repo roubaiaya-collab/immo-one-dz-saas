@@ -1,0 +1,1113 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "close": "Fermer",
+    "edit": "Modifier",
+    "create": "Créer",
+    "add": "Ajouter",
+    "search": "Rechercher",
+    "actions": "Actions",
+    "status": "Statut",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "optional": "facultatif",
+    "print": "Imprimer",
+    "retry": "Réessayer",
+    "noResults": "Aucun résultat.",
+    "yes": "Oui",
+    "no": "Non",
+    "all": "Tous",
+    "back": "Retour",
+    "required": "Champ obligatoire",
+    "requiredHint": "Champs marqués d'un * obligatoires.",
+    "unexpectedError": "Une erreur est survenue. Réessayez.",
+    "refresh": "Actualiser",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} / {pages}"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "description": "La page demandée n'existe pas ou a été déplacée.",
+    "back": "Retour à la connexion"
+  },
+  "roles": {
+    "super_admin": "Super administrateur"
+  },
+  "nav": {
+    "overview": "Vue d'ensemble",
+    "agencies": "Agences",
+    "plans": "Forfaits",
+    "dashboard": "Tableau de bord",
+    "employees": "Employés",
+    "agency": "Mon agence",
+    "subscription": "Abonnement",
+    "logout": "Se déconnecter",
+    "workspace": "Espace agence",
+    "platform": "Plateforme",
+    "accueil": "Accueil",
+    "features": "Fonctionnalités",
+    "about": "À propos",
+    "pricing": "Tarifs",
+    "contact": "Contact",
+    "how": "Notre méthode",
+    "faq": "FAQ",
+    "login": "Se connecter",
+    "create": "Créer un compte",
+    "menu": "Ouvrir le menu"
+  },
+  "auth": {
+    "title": "Connexion Super Admin",
+    "subtitle": "Accédez à la console d'administration de la plateforme.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion...",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "demoTitle": "Compte de démonstration",
+    "demoHint": "Mode démonstration : le compte super-admin accepte n’importe quel mot de passe.",
+    "demoSuper": "Super administrateur de la plateforme",
+    "brandTagline": "Gestion immobilière pour agences",
+    "brandHeadline": "Pilotez vos biens, vos clients et vos visites en un seul endroit.",
+    "brandPoint1": "Isolation stricte par agence",
+    "brandPoint2": "Équipe, rôles et permissions",
+    "brandPoint3": "Abonnement et paiement simulé",
+    "copyright": "© {year} IMMO ONE DZ"
+  },
+  "register": {
+    "title": "Inscrire mon agence",
+    "subtitle": "Créez le compte de votre agence et de son administrateur principal. La validation est effectuée par la plateforme.",
+    "agencySection": "Informations de l'agence",
+    "adminSection": "Compte administrateur",
+    "agencyName": "Nom de l'agence",
+    "agencyEmail": "E-mail de contact de l'agence",
+    "agencyEmailHint": "Adresse publique utilisée pour vous contacter.",
+    "phone": "Téléphone",
+    "city": "Ville",
+    "address": "Adresse (facultatif)",
+    "adminName": "Nom complet de l'administrateur",
+    "adminEmail": "E-mail de connexion",
+    "adminEmailHint": "Cette adresse servira à vous connecter.",
+    "password": "Mot de passe",
+    "passwordHint": "8 caractères minimum.",
+    "confirmPassword": "Confirmer le mot de passe",
+    "submit": "Envoyer ma demande",
+    "submitting": "Envoi de la demande...",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "loginLink": "Se connecter",
+    "pendingNote": "Votre agence sera créée en statut « en attente » jusqu'à validation par le super administrateur.",
+    "validation": {
+      "agencyName": "Indiquez le nom de votre agence.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "phone": "Saisissez un numéro de téléphone valide.",
+      "city": "Indiquez la ville de votre agence.",
+      "adminName": "Indiquez le nom complet de l'administrateur.",
+      "password": "Le mot de passe doit contenir au moins 8 caractères.",
+      "confirm": "Confirmez le mot de passe.",
+      "passwordMismatch": "Les deux mots de passe ne correspondent pas."
+    },
+    "pending": {
+      "eyebrow": "Inscription reçue",
+      "heading": "Votre agence est en attente de validation",
+      "body": "Merci ! Votre demande a bien été enregistrée. Notre équipe vérifie les informations de votre agence avant de l'activer.",
+      "delay": "Le délai moyen de validation est de 24 à 48 heures.",
+      "whatNext": "Prochaines étapes",
+      "step1": "Le super administrateur vérifie les informations de votre agence.",
+      "step2": "Vous recevez un e-mail dès que votre compte est activé.",
+      "step3": "Vous pourrez alors vous connecter et choisir votre forfait.",
+      "contact": "Une question ? Écrivez-nous à support@immo.dz.",
+      "backToLogin": "Retour à la connexion",
+      "safeClose": "Vous pouvez fermer cette page en toute sécurité."
+    }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "welcome": "Bienvenue, {name}",
+    "subtitle": "Vue d'ensemble de l'activité de {agency}.",
+    "properties": "Biens",
+    "clients": "Clients",
+    "requests": "Demandes",
+    "visits": "Visites",
+    "quickActions": "Actions rapides",
+    "manageEmployees": "Gérer les employés",
+    "manageAgency": "Profil de l'agence",
+    "manageSubscription": "Abonnement et paiement",
+    "planLabel": "Forfait actuel",
+    "noPlan": "Aucun forfait actif",
+    "planUsage": "Utilisation du forfait",
+    "agentsUsed": "{used} / {max} agents",
+    "propertiesUsed": "{used} / {max} biens",
+    "unlimited": "Illimité",
+    "agencyLabel": "Agence",
+    "roleLabel": "Rôle",
+    "accountStatus": "Statut du compte",
+    "recentActivity": "Activité récente",
+    "noActivity": "Aucune activité récente à afficher.",
+    "renewSubscription": "Renouveler l'abonnement"
+  },
+  "employees": {
+    "title": "Employés",
+    "subtitle": "Gérez l'équipe de votre agence et ses permissions.",
+    "add": "Ajouter un employé",
+    "addTitle": "Nouvel employé",
+    "editTitle": "Modifier l'employé",
+    "empty": "Aucun employé pour le moment.",
+    "emptyHint": "Ajoutez votre premier collaborateur pour commencer.",
+    "filteredEmpty": "Aucun employé ne correspond à la recherche.",
+    "searchPlaceholder": "Rechercher un nom ou un e-mail",
+    "count": "{count} employé(s)",
+    "col": {
+      "name": "Nom",
+      "email": "E-mail",
+      "role": "Rôle",
+      "status": "Statut",
+      "created": "Ajouté le",
+      "actions": "Actions"
+    },
+    "role": {
+      "admin": "Administrateur",
+      "manager": "Manager",
+      "agent": "Agent"
+    },
+    "roleHint": {
+      "admin": "Accès complet à l'agence, aux employés et à la facturation.",
+      "manager": "Suivi de l'équipe et des biens, sans facturation.",
+      "agent": "Gestion des clients, biens et visites."
+    },
+    "status": {
+      "active": "Actif",
+      "disabled": "Désactivé"
+    },
+    "activate": "Activer",
+    "deactivate": "Désactiver",
+    "disableTitle": "Désactiver cet employé ?",
+    "disableConfirm": "{name} ne pourra plus se connecter jusqu'à sa réactivation.",
+    "form": {
+      "name": "Nom complet",
+      "email": "Adresse e-mail",
+      "role": "Rôle",
+      "password": "Mot de passe initial",
+      "passwordHint": "Au moins 8 caractères. L'employé pourra le modifier.",
+      "active": "Compte actif"
+    },
+    "validation": {
+      "name": "Indiquez le nom complet de l'employé.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "role": "Sélectionnez un rôle valide.",
+      "password": "Le mot de passe doit contenir au moins 8 caractères."
+    },
+    "loadFailed": "Impossible de charger l'équipe.",
+    "selfRoleLocked": "Vous ne pouvez pas modifier votre propre rôle.",
+    "upgrade": "Changer de forfait",
+    "limitReached": "Limite du forfait atteinte ({max} agents). Passez à un forfait supérieur pour ajouter un employé.",
+    "limitHint": "{used} / {max} agents utilisés",
+    "selfDisable": "Vous ne pouvez pas désactiver votre propre compte.",
+    "managerReadOnly": "Seul l'administrateur de l'agence peut modifier les employés.",
+    "created": "Employé créé.",
+    "updated": "Employé mis à jour.",
+    "activated": "Employé activé.",
+    "deactivated": "Employé désactivé."
+  },
+  "agency": {
+    "title": "Mon agence",
+    "subtitle": "Informations et statut de votre agence sur la plateforme.",
+    "edit": "Modifier les informations",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "saved": "Informations enregistrées.",
+    "readOnly": "Seul l'administrateur de l'agence peut modifier ces informations.",
+    "contactTitle": "Coordonnées",
+    "accountTitle": "Compte et abonnement",
+    "fields": {
+      "name": "Nom de l'agence",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "city": "Ville",
+      "address": "Adresse",
+      "status": "Statut",
+      "plan": "Forfait",
+      "created": "Créée le",
+      "id": "Identifiant"
+    },
+    "status": {
+      "pending": "En attente",
+      "active": "Active",
+      "suspended": "Suspendue"
+    },
+    "banner": {
+      "pending": "Votre agence est en attente de validation par le super administrateur. Certaines actions peuvent être limitées.",
+      "suspended": "Votre agence est suspendue. Contactez le support de la plateforme pour plus d'informations."
+    },
+    "noPlan": "Aucun forfait",
+    "loadFailed": "Impossible de charger le profil de l'agence.",
+    "validation": {
+      "name": "Indiquez le nom de votre agence.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "phone": "Saisissez un numéro de téléphone valide.",
+      "city": "Indiquez la ville de votre agence."
+    },
+    "logo": {
+      "title": "Logo de l'agence",
+      "alt": "Logo de {name}",
+      "empty": "Aucun logo pour le moment.",
+      "upload": "Ajouter un logo",
+      "change": "Changer le logo",
+      "remove": "Supprimer le logo",
+      "hint": "PNG, JPEG ou WebP · 1 Mo maximum.",
+      "invalidType": "Format non pris en charge. Utilisez PNG, JPEG ou WebP.",
+      "tooLarge": "Le logo ne doit pas dépasser {max} Mo.",
+      "readError": "Impossible de lire ce fichier."
+    }
+  },
+  "subscription": {
+    "title": "Abonnement",
+    "subtitle": "Gérez votre forfait et réglez votre abonnement.",
+    "currentTitle": "Abonnement en cours",
+    "noPlan": "Vous n'avez pas encore de forfait actif.",
+    "noPlanHint": "Choisissez un forfait ci-dessous pour activer votre abonnement.",
+    "browsePlans": "Voir les forfaits",
+    "loadFailed": "Impossible de charger votre abonnement.",
+    "plansLoadFailed": "Impossible de charger les forfaits.",
+    "plansEmpty": "Aucun forfait n'est disponible pour le moment.",
+    "historyLoadFailed": "Impossible de charger l'historique des paiements.",
+    "agencyLoadFailed": "Impossible de vérifier le statut de votre agence.",
+    "payBlocked": "Le paiement est réservé à l'administrateur d'une agence active.",
+    "blocked": {
+      "pending": "Votre agence est en attente de validation. Le paiement sera disponible une fois l'agence active.",
+      "suspended": "Votre agence est suspendue. Le paiement est désactivé ; contactez le support."
+    },
+    "status": {
+      "active": "Actif",
+      "pending": "En attente de paiement",
+      "expired": "Expiré"
+    },
+    "expiresAt": "Expire le",
+    "startedAt": "Débuté le",
+    "renew": "Renouveler",
+    "choose": "Choisir ce forfait",
+    "choosePlan": "Souscrire",
+    "changePlan": "Changer de forfait",
+    "currentBadge": "Forfait actuel",
+    "usageTitle": "Utilisation",
+    "agents": "Agents",
+    "properties": "Biens",
+    "unlimited": "Illimité",
+    "usedOf": "{used} / {max}",
+    "historyTitle": "Historique des paiements",
+    "historyEmpty": "Aucun paiement pour le moment.",
+    "col": {
+      "plan": "Forfait",
+      "amount": "Montant",
+      "status": "Statut",
+      "date": "Date",
+      "invoice": "Facture"
+    },
+    "paymentStatus": {
+      "pending": "En attente",
+      "paid": "Payé",
+      "failed": "Échoué"
+    },
+    "viewInvoice": "Voir la facture",
+    "plansTitle": "Nos forfaits",
+    "plansSubtitle": "Choisissez le forfait adapté à la taille de votre agence.",
+    "priceMonth": "DZD / mois",
+    "popular": "Recommandé",
+    "featuresTitle": "Inclus",
+    "featureAgents": "Jusqu'à {count} agents",
+    "featureProperties": "Jusqu'à {count} biens",
+    "featureUnlimitedAgents": "Agents illimités",
+    "featureUnlimitedProperties": "Biens illimités",
+    "pendingNotice": "Un paiement est en attente pour ce forfait.",
+    "resumePayment": "Reprendre le paiement"
+  },
+  "payment": {
+    "title": "Paiement de l'abonnement",
+    "subtitle": "Paiement simulé — aucune donnée bancaire n'est collectée.",
+    "orderSummary": "Récapitulatif",
+    "plan": "Forfait",
+    "amount": "Montant",
+    "status": "Statut",
+    "statusPending": "En attente de paiement",
+    "statusPaid": "Payé",
+    "statusFailed": "Échoué",
+    "fakeTitle": "Carte bancaire (factice)",
+    "fakeHint": "Ce formulaire est une simulation. Les numéros saisis ne sont jamais transmis ni stockés.",
+    "cardNumber": "Numéro de carte",
+    "cardHolder": "Titulaire",
+    "expiry": "Expiration",
+    "cvc": "CVC",
+    "pay": "Payer",
+    "paying": "Paiement...",
+    "simulateFailure": "Simuler un échec",
+    "simulating": "Traitement...",
+    "note": "Seul le résultat du paiement est transmis au service identity, conformément au cahier des charges.",
+    "successTitle": "Paiement accepté",
+    "successBody": "Votre forfait « {plan} » est maintenant actif.",
+    "failedTitle": "Paiement refusé",
+    "failedBody": "Le paiement a échoué. Votre forfait n'a pas été modifié. Vous pouvez réessayer.",
+    "retryPayment": "Réessayer le paiement",
+    "backToSubscription": "Retour à l'abonnement",
+    "invoiceTitle": "Facture",
+    "invoiceNumber": "N° de facture",
+    "invoiceDate": "Date",
+    "billedTo": "Facturé à",
+    "paidWith": "Moyen de paiement",
+    "paidWithValue": "Carte bancaire simulée",
+    "total": "Total",
+    "print": "Imprimer la facture",
+    "thankYou": "Merci pour votre confiance.",
+    "notFound": "Paiement introuvable.",
+    "alreadyPaid": "Ce paiement a déjà été traité.",
+    "securityNote": "Aucune donnée de carte n'est stockée, même fictive.",
+    "blockedTitle": "Paiement indisponible",
+    "blockedPending": "Votre agence est en attente de validation. Vous pourrez régler votre abonnement dès qu'elle sera active.",
+    "blockedSuspended": "Votre agence est suspendue. Le paiement est désactivé ; contactez le support de la plateforme.",
+    "blockedRole": "Seul l'administrateur de l'agence peut régler l'abonnement.",
+    "viewAgency": "Voir mon agence",
+    "viewInvoice": "Voir la facture",
+    "invoiceIssuer": "Plateforme immobilière",
+    "badge": {
+      "success": "Succès",
+      "failure": "Échec"
+    }
+  },
+  "admin": {
+    "nav": {
+      "dashboard": "Tableau de bord",
+      "overview": "Vue d'ensemble",
+      "agencies": "Agences",
+      "subscriptions": "Abonnements",
+      "statistics": "Statistiques",
+      "settings": "Paramètres",
+      "section": "Administration",
+      "superAdmin": "Super Admin",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu",
+      "logout": "Se déconnecter",
+      "version": "Console Super Admin",
+      "language": "Langue"
+    },
+    "search": {
+      "label": "Rechercher une agence",
+      "placeholder": "Rechercher une agence, une ville…",
+      "noResults": "Aucune agence trouvée.",
+      "seeAll": "Voir tous les résultats"
+    },
+    "notifications": {
+      "open": "Ouvrir les notifications",
+      "title": "Notifications",
+      "empty": "Aucune notification pour le moment.",
+      "markAllRead": "Tout marquer comme lu",
+      "pendingAgency": "Nouvelle agence à valider : {name}",
+      "pendingHint": "En attente de validation",
+      "expiring": "Abonnement de {name} ({plan}) bientôt expiré",
+      "expiringHint": "À renouveler dans les 14 jours",
+      "viewOverview": "Voir la vue d'ensemble"
+    },
+    "common": {
+      "retry": "Réessayer",
+      "close": "Fermer",
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "refresh": "Actualiser",
+      "prev": "Précédent",
+      "next": "Suivant",
+      "pageOf": "Page {page} / {pages}"
+    },
+    "status": {
+      "pending": "En attente",
+      "active": "Active",
+      "suspended": "Suspendue",
+      "expired": "Expirée"
+    },
+    "payment": {
+      "paid": "Payé",
+      "pending": "En attente",
+      "failed": "Échoué"
+    },
+    "units": {
+      "agencies": "agences"
+    },
+    "counts": {
+      "total": "Agences",
+      "pending": "En attente",
+      "active": "Actives",
+      "suspended": "Suspendues"
+    },
+    "action": {
+      "approve": "Valider",
+      "reject": "Refuser",
+      "suspend": "Suspendre",
+      "reactivate": "Réactiver"
+    },
+    "dashboard": {
+      "title": "Tableau de bord",
+      "subtitle": "Suivi global de la plateforme IMMO ONE DZ.",
+      "statistics": "Statistiques",
+      "manageAgencies": "Gérer les agences",
+      "revenueNotice": "Les revenus affichés sont estimés à partir des forfaits des agences actives. Aucun agrégat de paiements n'est encore exposé par l'API.",
+      "cards": {
+        "agencies": "Agences",
+        "agenciesHint": "Total des agences inscrites",
+        "active": "Abonnements actifs",
+        "activeHint": "Agences avec un forfait actif",
+        "revenue": "Revenu mensuel",
+        "revenueHint": "Estimation des forfaits actifs",
+        "pending": "En attente",
+        "pendingHint": "Agences à valider"
+      },
+      "growthTitle": "Croissance des agences",
+      "growthSubtitle": "Nouvelles agences par mois",
+      "lastMonths": "8 derniers mois",
+      "plansTitle": "Répartition par forfait",
+      "plansSubtitle": "Agences par offre",
+      "recentTitle": "Agences récentes",
+      "recentSubtitle": "Dernières agences inscrites",
+      "recentEmpty": "Aucune agence récente.",
+      "viewAll": "Tout voir",
+      "quickTitle": "Actions rapides",
+      "quickSubtitle": "Raccourcis d'administration",
+      "quickAgencies": "Valider les agences",
+      "quickAgenciesHint": "Approuver, suspendre ou modifier",
+      "quickSubscriptions": "Gérer les abonnements",
+      "quickSubscriptionsHint": "Renouveler et changer d'offre",
+      "quickSettings": "Paramètres de la plateforme",
+      "quickSettingsHint": "Général, sécurité et facturation"
+    },
+    "overview": {
+      "title": "Vue d'ensemble",
+      "subtitle": "File de validation, forfaits et activité récente de la plateforme.",
+      "manageAgencies": "Gérer les agences",
+      "queue": "Agences en attente de validation",
+      "queueSubtitle": "{count} agence(s) à traiter",
+      "noPending": "Aucune agence en attente.",
+      "noPendingHint": "Toutes les demandes ont été traitées.",
+      "viewAll": "Tout voir",
+      "plans": "Forfaits",
+      "plansSubtitle": "Catalogue et limites",
+      "managePlans": "Gérer les offres",
+      "recent": "Agences récentes",
+      "recentSubtitle": "Dernières inscriptions",
+      "system": "État des intégrations",
+      "systemSubtitle": "Services connectés et données simulées",
+      "services": {
+        "agencies": "Gestion des agences",
+        "plans": "Catalogue des forfaits",
+        "subscriptions": "Abonnements",
+        "settings": "Paramètres plateforme",
+        "live": "Connecté",
+        "demo": "Démo",
+        "required": "API requise",
+        "local": "Local",
+        "summary": "{active} abonnements actifs sur {total} · {revenue} / mois"
+      },
+      "approved": "L'agence {name} a été validée.",
+      "rejected": "L'agence {name} a été refusée.",
+      "confirmTitle": "Confirmer l'action",
+      "confirmApprove": "Valider l'agence {name} ? Elle pourra se connecter immédiatement.",
+      "confirmReject": "Refuser l'agence {name} ? Cette action est définitive."
+    },
+    "agencies": {
+      "title": "Agences",
+      "subtitle": "Validez, modifiez ou suspendez les agences de la plateforme.",
+      "searchLabel": "Rechercher une agence",
+      "searchPlaceholder": "Nom, e-mail, ville, responsable…",
+      "tabs": {
+        "all": "Toutes"
+      },
+      "filters": {
+        "city": "Ville",
+        "plan": "Forfait",
+        "allCities": "Toutes les villes",
+        "allPlans": "Tous les forfaits",
+        "reset": "Réinitialiser"
+      },
+      "col": {
+        "name": "Agence",
+        "city": "Ville",
+        "contact": "Contact",
+        "plan": "Forfait",
+        "status": "Statut",
+        "created": "Inscription",
+        "actions": "Actions"
+      },
+      "noPlan": "Aucun",
+      "empty": {
+        "title": "Aucune agence",
+        "description": "Les nouvelles inscriptions apparaîtront ici.",
+        "filteredTitle": "Aucun résultat",
+        "filteredDescription": "Aucune agence ne correspond à ces filtres."
+      },
+      "showing": "Affichage de {from} à {to} sur {total} agences",
+      "actionDone": "{action} : {name}.",
+      "saved": "Les informations de {name} ont été enregistrées.",
+      "edit": "Modifier l'agence",
+      "editTitle": "Modifier l'agence",
+      "form": {
+        "name": "Nom de l'agence",
+        "city": "Ville",
+        "email": "E-mail",
+        "phone": "Téléphone",
+        "manager": "Responsable",
+        "plan": "Forfait"
+      },
+      "updateCapability": "La mise à jour des agences n'est pas encore exposée par l'API. Modifiez les données en mode démo ou demandez l'endpoint au backend.",
+      "confirmTitle": "Confirmer l'action",
+      "confirmBody": "Voulez-vous vraiment {action} l'agence {name} ?"
+    },
+    "statistics": {
+      "title": "Statistiques",
+      "subtitle": "Analyse des agences, des abonnements et des revenus de la plateforme.",
+      "integrationNotice": "Certaines statistiques sont estimées : l'API n'expose pas encore les abonnements ni les agrégats de paiements.",
+      "cards": {
+        "agencies": "Agences",
+        "agenciesHint": "Total sur la plateforme",
+        "active": "Abonnements actifs",
+        "activeHint": "Agences avec forfait",
+        "revenue": "Revenu mensuel",
+        "revenueHint": "Estimation mensuelle",
+        "pending": "En attente",
+        "pendingHint": "Agences à valider"
+      },
+      "revenueTitle": "Revenus par mois",
+      "revenueSubtitle": "Somme des forfaits souscrits",
+      "revenueNote": "Les revenus sont calculés à partir du prix mensuel des forfaits. Les paiements réels ne sont pas encore agrégés.",
+      "plansTitle": "Répartition par forfait",
+      "plansSubtitle": "Nombre d'agences par offre",
+      "statusTitle": "Statut des abonnements",
+      "statusSubtitle": "Répartition des abonnements",
+      "growthTitle": "Nouvelles agences",
+      "growthSubtitle": "Inscriptions par mois"
+    },
+    "subscriptions": {
+      "title": "Abonnements",
+      "subtitle": "Suivez les abonnements des agences et gérez les offres de la plateforme.",
+      "tabs": {
+        "list": "Abonnements",
+        "offers": "Offres"
+      },
+      "summary": {
+        "total": "Abonnements",
+        "active": "Actifs",
+        "attention": "À traiter",
+        "attentionHint": "{pending} en attente · {expired} expirés",
+        "revenue": "Revenu mensuel"
+      },
+      "searchLabel": "Rechercher un abonnement",
+      "searchPlaceholder": "Agence, forfait…",
+      "filters": {
+        "status": "Statut",
+        "allStatuses": "Tous les statuts"
+      },
+      "col": {
+        "agency": "Agence",
+        "plan": "Forfait",
+        "started": "Début",
+        "expires": "Expiration",
+        "price": "Prix",
+        "payment": "Paiement",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "actions": {
+        "manage": "Gérer",
+        "renew": "Renouveler",
+        "cancel": "Suspendre"
+      },
+      "empty": {
+        "title": "Aucun abonnement",
+        "description": "Les abonnements des agences apparaîtront ici.",
+        "unavailable": "L'API des abonnements n'est pas encore disponible."
+      },
+      "notAvailable": "La liste des abonnements n'est pas exposée par l'API. Les données affichées proviennent du mode démo.",
+      "renewConfirmTitle": "Renouveler l'abonnement",
+      "renewConfirmBody": "Renouveler l'abonnement de {name} ({plan}) pour une nouvelle période ?",
+      "cancelConfirmTitle": "Suspendre l'abonnement",
+      "cancelConfirmBody": "Suspendre l'abonnement de {name} ? L'agence sera également suspendue.",
+      "renewed": "L'abonnement de {name} a été renouvelé.",
+      "cancelled": "L'abonnement de {name} a été suspendu.",
+      "updated": "L'abonnement de {name} a été mis à jour.",
+      "manageTitle": "Gérer l'abonnement",
+      "manageCapability": "La gestion des abonnements n'est pas encore exposée par l'API.",
+      "form": {
+        "plan": "Forfait",
+        "status": "Statut",
+        "started": "Début",
+        "expires": "Expiration"
+      }
+    },
+    "offers": {
+      "add": "Ajouter une offre",
+      "create": "Créer l'offre",
+      "edit": "Modifier l'offre",
+      "createTitle": "Ajouter une offre",
+      "editTitle": "Modifier l'offre",
+      "subtitle": "Définissez le prix, les limites et les fonctionnalités de l'offre.",
+      "empty": "Aucune offre configurée.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "perMonth": "par mois",
+      "users": "Utilisateurs",
+      "agents": "Agents",
+      "properties": "Biens",
+      "unlimited": "Illimité",
+      "duration": "Durée : {count} mois",
+      "durationHint": "Durée par défaut en mois",
+      "limitHint": "Vide = illimité",
+      "capability": "La création d'offres n'est pas encore exposée par l'API. Vous pouvez modifier les offres existantes.",
+      "saved": "L'offre {name} a été enregistrée.",
+      "form": {
+        "name": "Nom de l'offre",
+        "price": "Prix mensuel",
+        "duration": "Durée (mois)",
+        "maxUsers": "Utilisateurs maximum",
+        "maxAgents": "Agents maximum",
+        "maxProperties": "Biens maximum",
+        "description": "Description",
+        "features": "Fonctionnalités",
+        "featuresHint": "Une fonctionnalité par ligne.",
+        "featuresPlaceholder": "Gestion des biens\nStatistiques avancées\nSupport prioritaire",
+        "active": "Offre active",
+        "activeHint": "Les offres inactives restent visibles mais ne sont plus proposées."
+      }
+    },
+    "settings": {
+      "title": "Paramètres",
+      "subtitle": "Configurez la plateforme, les notifications, la sécurité et la facturation.",
+      "notice": "Aucune API de paramètres plateforme n'est disponible pour le moment. Les modifications sont enregistrées localement dans ce navigateur (démo) et ne sont pas partagées avec le backend.",
+      "localOnly": "Persistance locale uniquement — aucune donnée n'est envoyée au serveur.",
+      "reset": "Réinitialiser",
+      "saved": "Enregistré",
+      "unsaved": "Non enregistré",
+      "saveSection": "Enregistrer",
+      "sectionHint": "Les champs sont validés avant l'enregistrement.",
+      "sections": {
+        "general": {
+          "title": "Général",
+          "description": "Identité et préférences de la plateforme."
+        },
+        "notifications": {
+          "title": "Notifications",
+          "description": "Alertes e-mail et rappels."
+        },
+        "security": {
+          "title": "Sécurité",
+          "description": "Sessions, mots de passe et authentification."
+        },
+        "billing": {
+          "title": "Facturation",
+          "description": "Factures, taxes et conditions de paiement."
+        }
+      },
+      "general": {
+        "platformName": "Nom de la plateforme",
+        "contactEmail": "E-mail de contact",
+        "supportPhone": "Téléphone du support",
+        "currency": "Devise",
+        "timezone": "Fuseau horaire",
+        "language": "Langue par défaut"
+      },
+      "notifications": {
+        "newAgency": "Nouvelle agence",
+        "newAgencyHint": "Recevoir un e-mail lors d'une nouvelle inscription.",
+        "subscriptionExpiry": "Expiration d'abonnement",
+        "subscriptionExpiryHint": "Recevoir un rappel avant l'expiration.",
+        "weeklyReport": "Rapport hebdomadaire",
+        "weeklyReportHint": "Recevoir un résumé chaque lundi.",
+        "systemAlerts": "Alertes système",
+        "systemAlertsHint": "Notifications techniques et incidents.",
+        "expiryDays": "Préavis (jours)",
+        "expiryDaysHint": "Entre 1 et 90 jours."
+      },
+      "security": {
+        "sessionTimeout": "Expiration de session (min)",
+        "sessionTimeoutHint": "Entre 5 et 240 minutes.",
+        "minPassword": "Longueur minimale du mot de passe",
+        "rotationDays": "Rotation du mot de passe (jours)",
+        "rotationHint": "0 = jamais.",
+        "require2fa": "Exiger la double authentification",
+        "require2faHint": "Obligatoire pour tous les administrateurs."
+      },
+      "billing": {
+        "invoicePrefix": "Préfixe de facture",
+        "invoicePrefixHint": "Ex. INV",
+        "billingEmail": "E-mail de facturation",
+        "taxRate": "Taux de TVA (%)",
+        "paymentTerms": "Délai de paiement (jours)",
+        "paymentTermsHint": "Nombre de jours avant échéance.",
+        "autoRenew": "Renouvellement automatique",
+        "autoRenewHint": "Renouveler les abonnements à l'échéance."
+      }
+    },
+    "validation": {
+      "required": "Champ obligatoire.",
+      "email": "Adresse e-mail invalide.",
+      "price": "Le prix doit être positif.",
+      "duration": "La durée doit être d'au moins 1 mois.",
+      "number": "Valeur numérique invalide.",
+      "days": "Entrez un nombre de jours entre 1 et 90.",
+      "timeout": "Entrez une durée entre 5 et 240 minutes.",
+      "password": "Entrez une longueur entre 6 et 64 caractères.",
+      "rotation": "Entrez un nombre de jours entre 0 et 365.",
+      "percent": "Entrez un pourcentage entre 0 et 100.",
+      "terms": "Entrez un nombre de jours entre 0 et 365."
+    }
+  },
+  "plans": {
+    "title": "Gestion des forfaits",
+    "hint": "Laissez un champ de limite vide pour « illimité ».",
+    "price": "Prix (DZD / mois)",
+    "maxAgents": "Nombre maximal d'agents",
+    "maxProperties": "Nombre maximal de biens",
+    "unlimited": "Illimité",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "name": "Nom du forfait",
+    "description": "Description",
+    "validation": {
+      "price": "Le prix doit être supérieur ou égal à 0.",
+      "agents": "La limite d'agents doit être supérieure ou égale à 0.",
+      "properties": "La limite de biens doit être supérieure ou égale à 0."
+    }
+  },
+  "errors": {
+    "unknown_error": "Une erreur est survenue. Réessayez.",
+    "network_error": "Serveur injoignable. Vérifiez votre connexion.",
+    "invalid_credentials": "E-mail ou mot de passe incorrect.",
+    "invalid_email": "Adresse e-mail invalide.",
+    "weak_password": "Le mot de passe doit contenir au moins 8 caractères.",
+    "password_mismatch": "Les deux mots de passe ne correspondent pas.",
+    "email_already_used": "Cette adresse e-mail est déjà utilisée.",
+    "name_required": "Le nom est obligatoire.",
+    "agency_pending": "Votre agence est en attente de validation.",
+    "agency_suspended": "Votre agence est suspendue.",
+    "agency_not_active": "Votre agence n'est pas encore active.",
+    "account_disabled": "Votre compte est désactivé.",
+    "agent_limit_reached": "Limite d'agents du forfait atteinte.",
+    "property_limit_reached": "Limite de biens du forfait atteinte.",
+    "plan_not_found": "Forfait introuvable.",
+    "payment_not_found": "Paiement introuvable.",
+    "payment_already_paid": "Ce paiement a déjà été traité.",
+    "payment_not_pending": "Ce paiement n'est plus en attente.",
+    "forbidden": "Vous n'avez pas les droits pour cette action.",
+    "not_found": "Élément introuvable.",
+    "validation_error": "Certains champs sont invalides.",
+    "self_deactivation": "Vous ne pouvez pas désactiver votre propre compte."
+  },
+  "landing": {
+    "meta": {
+      "title": "La gestion immobilière, simplement connectée",
+      "description": "IMMO ONE DZ centralise la gestion de votre agence, vos biens, vos clients et vos opérations dans un espace unique, pensé pour vous faire gagner du temps."
+    },
+    "a11y": {
+      "skipToContent": "Aller au contenu"
+    },
+    "header": {
+      "brandHome": "IMMO ONE DZ — Accueil",
+      "navLabel": "Navigation principale",
+      "mobileMenu": "Menu mobile",
+      "menuOpen": "Ouvrir le menu",
+      "menuClose": "Fermer le menu",
+      "language": "Langue",
+      "login": "Connexion",
+      "createSpace": "Créer mon espace",
+      "nav": {
+        "home": "Accueil",
+        "features": "Fonctionnalités",
+        "solutions": "Solutions",
+        "pricing": "Tarifs",
+        "contact": "Contact",
+        "faq": "FAQ"
+      }
+    },
+    "account": {
+      "signedInAs": "Connecté en tant que",
+      "workspace": "Mon espace",
+      "logout": "Se déconnecter",
+      "menuLabel": "Menu du compte"
+    },
+    "hero": {
+      "eyebrow": "VOTRE PARTENAIRE IMMOBILIER",
+      "title": "Votre agence immobilière, simplifiée et connectée.",
+      "description": "IMMO ONE DZ centralise la gestion de votre agence, vos biens, vos clients et vos opérations dans un espace unique, pensé pour vous faire gagner du temps.",
+      "primaryCta": "Découvrir la plateforme",
+      "secondaryCta": "Voir les fonctionnalités",
+      "trustNote": "Conçu pour les agences immobilières en Algérie.",
+      "imageAlt": "Villa contemporaine de luxe en Algérie",
+      "demoLabel": "Aperçu de la plateforme",
+      "demoNote": "Un espace clair pour piloter votre activité.",
+      "dashboard": {
+        "brand": "IMMO ONE DZ",
+        "brandSub": "Espace agence",
+        "role": "Administrateur",
+        "nav": [
+          "Tableau de bord",
+          "Biens",
+          "Clients",
+          "Visites",
+          "Transactions",
+          "Paramètres"
+        ],
+        "greeting": "Tableau de bord",
+        "subtitle": "Vue d'ensemble de votre activité",
+        "addProperty": "Ajouter un bien",
+        "stats": [
+          {
+            "label": "Biens actifs",
+            "value": "128",
+            "hint": "+12 ce mois"
+          },
+          {
+            "label": "Clients",
+            "value": "84",
+            "hint": "+6 nouveaux"
+          },
+          {
+            "label": "Revenus",
+            "value": "4,2 M",
+            "hint": "DA ce mois"
+          }
+        ],
+        "chartTitle": "Activité mensuelle",
+        "chartLegend": [
+          "Ventes",
+          "Locations"
+        ],
+        "chartMonths": [
+          "Jan",
+          "Fév",
+          "Mar",
+          "Avr",
+          "Mai",
+          "Juin"
+        ],
+        "chartSummary": "Graphique montrant l'évolution des ventes et locations sur six mois.",
+        "nextVisit": {
+          "title": "Prochaine visite",
+          "time": "14:30",
+          "property": "Villa Hydra",
+          "client": "M. Benali"
+        },
+        "recentTransactions": "Opérations récentes",
+        "transactions": [
+          {
+            "property": "Appartement Centre",
+            "type": "Vente",
+            "amount": "24 M DA",
+            "status": "Finalisée",
+            "tone": "done"
+          },
+          {
+            "property": "Villa El Biar",
+            "type": "Location",
+            "amount": "180 K DA",
+            "status": "En cours",
+            "tone": "progress"
+          }
+        ]
+      }
+    },
+    "benefits": {
+      "items": [
+        {
+          "icon": "portfolio",
+          "title": "Gestion centralisée de votre agence.",
+          "description": "Biens, clients et opérations réunis au même endroit."
+        },
+        {
+          "icon": "team",
+          "title": "Une équipe bien organisée.",
+          "description": "Des rôles clairs et une collaboration fluide au quotidien."
+        },
+        {
+          "icon": "workspace",
+          "title": "Une visibilité complète sur votre activité.",
+          "description": "Suivez vos performances et prenez les bonnes décisions."
+        }
+      ]
+    },
+    "features": {
+      "label": "FONCTIONNALITÉS",
+      "title": "Moins de dispersion.\nPlus de perspectives.",
+      "intro": "Les outils essentiels réunis dans un seul espace pour piloter votre agence avec clarté.",
+      "items": [
+        {
+          "icon": "building",
+          "title": "Gestion des biens",
+          "description": "Centralisez vos biens immobiliers et gardez une vue claire sur votre portefeuille."
+        },
+        {
+          "icon": "users",
+          "title": "Gestion des clients",
+          "description": "Organisez vos contacts et suivez chaque relation commerciale."
+        },
+        {
+          "icon": "transactions",
+          "title": "Suivi des transactions",
+          "description": "Gardez une visibilité sur les ventes, locations et opérations."
+        },
+        {
+          "icon": "team",
+          "title": "Gestion des utilisateurs",
+          "description": "Organisez votre équipe et attribuez les responsabilités."
+        },
+        {
+          "icon": "chart",
+          "title": "Tableaux de bord",
+          "description": "Suivez les performances et les indicateurs essentiels."
+        },
+        {
+          "icon": "calendar",
+          "title": "Communication simplifiée",
+          "description": "Facilitez le suivi des échanges et la collaboration."
+        }
+      ]
+    },
+    "showcase": {
+      "label": "UNE NOUVELLE FAÇON DE GÉRER",
+      "title": "Votre expertise terrain.\nNotre simplicité digitale.",
+      "description": "Concentrez-vous sur votre métier. IMMO ONE DZ vous accompagne dans la gestion quotidienne de votre agence avec des outils pensés pour votre activité.",
+      "points": [
+        "Centralisation de votre activité.",
+        "Gestion simplifiée des opérations.",
+        "Visibilité sur vos performances."
+      ],
+      "cta": "Découvrir nos solutions",
+      "imageAlt": "Villa moderne de luxe avec architecture contemporaine",
+      "overlayTitle": "Un espace pensé pour votre agence",
+      "overlayNote": "Simple, élégant, efficace."
+    },
+    "how": {
+      "label": "COMMENT ÇA MARCHE",
+      "title": "Un nouveau départ, en trois étapes.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Créez votre espace",
+          "description": "Configurez votre agence et préparez votre environnement de travail."
+        },
+        {
+          "number": "02",
+          "title": "Personnalisez votre activité",
+          "description": "Ajoutez vos biens, vos clients et votre équipe."
+        },
+        {
+          "number": "03",
+          "title": "Démarrez sereinement",
+          "description": "Gérez votre activité depuis un espace centralisé."
+        }
+      ]
+    },
+    "pricing": {
+      "label": "TARIFS",
+      "title": "L'espace qui fait grandir votre agence.",
+      "intro": "Une solution adaptée à chaque étape de votre développement.",
+      "note": "Les tarifs sont adaptés aux besoins de votre agence. Contactez-nous pour une offre personnalisée.",
+      "plans": [
+        {
+          "name": "ESSENTIEL",
+          "tagline": "Pour les agences qui démarrent avec les outils essentiels.",
+          "price": "Sur mesure",
+          "features": [
+            "Gestion des biens",
+            "Gestion des clients",
+            "Gestion des contacts",
+            "Fonctionnalités essentielles"
+          ],
+          "cta": "Découvrir l'offre"
+        },
+        {
+          "name": "ÉQUIPE",
+          "tagline": "Pour les équipes qui veulent piloter et collaborer efficacement.",
+          "price": "Sur mesure",
+          "features": [
+            "Gestion des biens",
+            "Gestion des clients",
+            "Gestion d'équipe",
+            "Suivi des performances",
+            "Fonctionnalités avancées"
+          ],
+          "cta": "Choisir cette offre"
+        },
+        {
+          "name": "RÉSEAU",
+          "tagline": "Pour les agences en croissance et les organisations multi-agences.",
+          "price": "Sur mesure",
+          "features": [
+            "Gestion avancée",
+            "Organisation d'équipe",
+            "Fonctionnalités étendues",
+            "Accompagnement dédié"
+          ],
+          "cta": "En savoir plus"
+        }
+      ]
+    },
+    "faq": {
+      "label": "TOUT COMMENCE PAR LA CLARTÉ",
+      "title": "Tout commence\npar la clarté.",
+      "description": "Les réponses aux questions que vous vous posez avant de commencer.",
+      "cta": "Nous contacter",
+      "items": [
+        {
+          "question": "À qui s'adresse IMMO ONE DZ ?",
+          "answer": "IMMO ONE DZ est conçu pour les agences immobilières en Algérie qui souhaitent centraliser leur gestion, organiser leur équipe et suivre leur activité depuis un espace unique."
+        },
+        {
+          "question": "Puis-je gérer plusieurs collaborateurs ?",
+          "answer": "Oui. La plateforme permet d'organiser votre équipe, d'attribuer des rôles et de collaborer efficacement selon les besoins de votre agence."
+        },
+        {
+          "question": "Comment fonctionne l'offre adaptée à mon agence ?",
+          "answer": "Nous proposons des formules adaptées à la taille et aux objectifs de votre agence. Contactez-nous pour définir l'offre la plus appropriée."
+        },
+        {
+          "question": "Comment démarrer avec IMMO ONE DZ ?",
+          "answer": "Créez votre espace, configurez votre agence, puis ajoutez vos biens et vos clients. Notre équipe vous accompagne pour une prise en main sereine."
+        }
+      ]
+    },
+    "cta": {
+      "label": "PRÊT À COMMENCER",
+      "title": "Plus proche de vos clients.\nPlus loin dans vos projets.",
+      "description": "Centralisez votre agence et avancez avec une vision plus claire de votre activité.",
+      "button": "Créer mon espace"
+    },
+    "footer": {
+      "tagline": "La plateforme de gestion immobilière pensée pour les agences en Algérie.",
+      "platformTitle": "Découvrir",
+      "platformLinks": {
+        "home": "Accueil",
+        "features": "Fonctionnalités",
+        "solutions": "Solutions",
+        "pricing": "Tarifs"
+      },
+      "companyTitle": "À propos",
+      "companyLinks": {
+        "about": "Qui sommes-nous",
+        "contact": "Contact",
+        "faq": "FAQ"
+      },
+      "accountTitle": "Entreprise",
+      "accountLinks": {
+        "login": "Connexion",
+        "register": "Créer un compte",
+        "terms": "Conditions d'utilisation"
+      },
+      "contactTitle": "Contact",
+      "contactLink": "Nous contacter",
+      "country": "Algérie",
+      "copyright": "© 2026 IMMO ONE DZ. Tous droits réservés.",
+      "legal": "Mentions légales",
+      "privacy": "Politique de confidentialité",
+      "toConfigure": "À configurer"
+    }
+  }
+}

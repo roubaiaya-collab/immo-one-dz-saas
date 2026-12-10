@@ -1,0 +1,300 @@
+{
+  "meta": {
+    "title": "La gestion immobilière, simplement connectée",
+    "description": "IMMO ONE DZ centralise la gestion de vos biens, clients, visites et transactions dans une seule plateforme intelligente, conçue pour les agences immobilières en Algérie."
+  },
+  "header": {
+    "brandHome": "IMMO ONE DZ — Accueil",
+    "nav": {
+      "home": "Accueil",
+      "features": "Fonctionnalités",
+      "about": "À propos",
+      "pricing": "Tarifs",
+      "contact": "Contact"
+    },
+    "navLabel": "Navigation principale",
+    "language": "Langues",
+    "languageCurrent": "Français",
+    "languageSoon": "Bientôt disponible",
+    "login": "Se connecter",
+    "register": "Espace agence",
+    "menuOpen": "Ouvrir le menu",
+    "menuClose": "Fermer le menu",
+    "mobileMenu": "Menu de navigation"
+  },
+  "account": {
+    "menuLabel": "Ouvrir le menu du profil",
+    "signedInAs": "Connecté en tant que",
+    "profile": "Profil",
+    "workspace": "Mon espace",
+    "agencyProfile": "Profil de l'agence",
+    "logout": "Se déconnecter"
+  },
+  "hero": {
+    "eyebrow": "LE NOUVEAU QUOTIDIEN DE VOTRE AGENCE",
+    "title": "Votre agence immobilière, simplifiée et connectée.",
+    "description": "IMMO ONE DZ centralise la gestion de vos biens, clients, visites et transactions dans une seule plateforme intelligente, conçue pour les agences immobilières en Algérie.",
+    "primaryCta": "Accéder à mon espace",
+    "secondaryCta": "Découvrir la plateforme",
+    "noteOne": "Pensée pour l'immobilier en Algérie.",
+    "noteTwo": "Un seul espace. Toute votre activité.",
+    "imageAlt": "Villa contemporaine avec piscine, illustration de l'immobilier haut de gamme en Algérie",
+    "demoLabel": "Aperçu de démonstration",
+    "demoNote": "Données de démonstration — aucun chiffre commercial réel.",
+    "dashboard": {
+      "brand": "IMMO ONE DZ",
+      "brandSub": "Espace agence",
+      "role": "Administrateur",
+      "nav": [
+        "Tableau de bord",
+        "Mes biens",
+        "Mes clients",
+        "Visites",
+        "Transactions",
+        "Paramètres"
+      ],
+      "greeting": "Bonjour, Amine",
+      "subtitle": "Voici l'activité de votre agence aujourd'hui.",
+      "addProperty": "Ajouter un bien",
+      "stats": [
+        {
+          "label": "Biens en portefeuille",
+          "value": "128",
+          "hint": "+ 8 ce mois-ci"
+        },
+        {
+          "label": "Clients",
+          "value": "246",
+          "hint": "+ 12 ce mois-ci"
+        },
+        {
+          "label": "Visites à venir",
+          "value": "18",
+          "hint": "Cette semaine"
+        }
+      ],
+      "chartTitle": "Activité des transactions",
+      "chartLegend": [
+        "Ventes",
+        "Locations"
+      ],
+      "chartMonths": [
+        "Jan",
+        "Fév",
+        "Mar",
+        "Avr",
+        "Mai",
+        "Juin"
+      ],
+      "chartSummary": "Courbe de démonstration : ventes et locations sur six mois.",
+      "nextVisit": {
+        "title": "Prochaine visite",
+        "time": "14:30",
+        "property": "F3 · Hydra, Alger",
+        "client": "Sarah Benali"
+      },
+      "recentTransactions": "Transactions récentes",
+      "transactions": [
+        {
+          "property": "F4 · El Biar",
+          "type": "Vente",
+          "amount": "28 500 000 DA",
+          "status": "Finalisée",
+          "tone": "done"
+        },
+        {
+          "property": "Studio · Oran",
+          "type": "Location",
+          "amount": "45 000 DA / mois",
+          "status": "En cours",
+          "tone": "progress"
+        }
+      ]
+    }
+  },
+  "benefits": {
+    "items": [
+      {
+        "icon": "portfolio",
+        "title": "Votre portefeuille centralisé",
+        "description": "Biens, mandats et disponibilités."
+      },
+      {
+        "icon": "team",
+        "title": "Une équipe mieux connectée",
+        "description": "Clients et échanges au même endroit."
+      },
+      {
+        "icon": "workspace",
+        "title": "Un espace professionnel",
+        "description": "Des accès adaptés à votre équipe."
+      }
+    ]
+  },
+  "features": {
+    "label": "LES FONCTIONNALITÉS",
+    "title": "Moins de dispersion. Plus de perspectives.",
+    "intro": "De la première prise de contact à la transaction, gardez le fil de chaque opportunité.",
+    "items": [
+      {
+        "icon": "building",
+        "title": "Tous vos biens, au même endroit",
+        "description": "Organisez vos annonces, photos et mandats. Retrouvez le bon bien en quelques instants."
+      },
+      {
+        "icon": "users",
+        "title": "Une relation client qui dure",
+        "description": "Centralisez les contacts et leurs critères pour proposer des biens vraiment pertinents."
+      },
+      {
+        "icon": "calendar",
+        "title": "Des visites bien orchestrées",
+        "description": "Planifiez les rendez-vous et retrouvez les informations utiles avant chaque visite."
+      },
+      {
+        "icon": "transactions",
+        "title": "Vos transactions sous contrôle",
+        "description": "Suivez les ventes et les locations, de la négociation à la finalisation du dossier."
+      },
+      {
+        "icon": "folder",
+        "title": "Des dossiers mieux organisés",
+        "description": "Rassemblez les documents liés à vos biens et à vos clients dans un espace dédié."
+      },
+      {
+        "icon": "chart",
+        "title": "Une vision claire de votre activité",
+        "description": "Visualisez vos indicateurs et accompagnez les priorités de toute votre équipe."
+      }
+    ]
+  },
+  "algeria": {
+    "label": "PENSÉE POUR LES AGENCES EN ALGÉRIE",
+    "title": "Votre expertise terrain. Notre simplicité digitale.",
+    "description": "Vous connaissez les quartiers, les biens et les attentes de vos clients. IMMO ONE DZ vous aide à garder une longueur d'avance sur votre organisation.",
+    "quoteLineOne": "L'immobilier est un métier de proximité.",
+    "quoteLineTwo": "Votre outil de gestion doit l'être aussi.",
+    "points": [
+      "Une gestion adaptée aux ventes et aux locations.",
+      "Une information partagée avec votre équipe.",
+      "Une plateforme, du premier contact à la signature."
+    ],
+    "cta": "Accéder à mon espace",
+    "imageAlt": "Villa algérienne contemporaine entourée de verdure"
+  },
+  "how": {
+    "label": "COMMENT ÇA MARCHE",
+    "title": "Un nouveau départ, en trois étapes.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Créez votre espace",
+        "description": "Renseignez votre agence et personnalisez votre espace de travail."
+      },
+      {
+        "number": "02",
+        "title": "Rassemblez votre activité",
+        "description": "Ajoutez vos biens, vos clients et les membres de votre équipe."
+      },
+      {
+        "number": "03",
+        "title": "Avancez ensemble",
+        "description": "Planifiez, suivez et pilotez votre activité depuis un seul tableau de bord."
+      }
+    ]
+  },
+  "pricing": {
+    "label": "UNE OFFRE POUR CHAQUE AMBITION",
+    "title": "L'espace qui fait grandir votre agence.",
+    "intro": "Parlons de votre équipe, de votre portefeuille et de vos besoins.",
+    "plans": [
+      {
+        "name": "Essentiel",
+        "tagline": "Pour structurer votre quotidien.",
+        "price": "Sur devis",
+        "features": [
+          "Gestion des biens et des clients.",
+          "Organisation des visites.",
+          "Suivi des transactions."
+        ],
+        "cta": "Demander un devis"
+      },
+      {
+        "name": "Équipe",
+        "tagline": "Pour avancer au même rythme.",
+        "price": "Sur devis",
+        "features": [
+          "Toutes les fonctions Essentiel.",
+          "Espace de travail collaboratif.",
+          "Pilotage de l'activité."
+        ],
+        "cta": "Échanger avec nous"
+      },
+      {
+        "name": "Réseau",
+        "tagline": "Pour une organisation à votre mesure.",
+        "price": "Sur devis",
+        "features": [
+          "Un périmètre adapté à vos agences.",
+          "Une organisation personnalisée.",
+          "Un accompagnement à définir."
+        ],
+        "cta": "Parler de mon projet"
+      }
+    ],
+    "note": "Offres indicatives · Le périmètre et le tarif sont confirmés selon les besoins de votre agence."
+  },
+  "faq": {
+    "label": "ON RÉPOND À VOS QUESTIONS",
+    "title": "Tout commence par la clarté.",
+    "description": "Une question sur votre agence ? Parlons de votre projet.",
+    "cta": "Nous contacter",
+    "items": [
+      {
+        "question": "À qui s'adresse IMMO ONE DZ ?",
+        "answer": "Aux agences immobilières en Algérie qui souhaitent centraliser leurs biens, leurs clients, leurs visites et leurs transactions."
+      },
+      {
+        "question": "Puis-je gérer les ventes et les locations ?",
+        "answer": "Oui. La plateforme réunit le suivi de vos biens et de vos dossiers de vente comme de location."
+      },
+      {
+        "question": "Comment choisir l'offre adaptée à mon agence ?",
+        "answer": "Contactez-nous pour définir un périmètre adapté à votre équipe et à votre activité."
+      }
+    ]
+  },
+  "cta": {
+    "label": "VOTRE PROCHAINE ÉTAPE",
+    "title": "Plus proche de vos clients. Plus loin dans vos projets.",
+    "description": "Faites de la simplicité votre nouvel avantage.",
+    "button": "Accéder à mon espace"
+  },
+  "footer": {
+    "tagline": "La gestion immobilière, simplement connectée.",
+    "platformTitle": "Plateforme",
+    "platformLinks": {
+      "home": "Accueil",
+      "features": "Fonctionnalités",
+      "about": "À propos"
+    },
+    "agencyTitle": "Votre agence",
+    "agencyLinks": {
+      "pricing": "Tarifs",
+      "register": "Accéder à la plateforme",
+      "login": "Se connecter"
+    },
+    "contactTitle": "Échangeons",
+    "contactLink": "Contact",
+    "language": "FR / AR / EN",
+    "languageTitle": "Disponible en français, anglais et arabe",
+    "country": "Algérie",
+    "copyright": "© 2026 IMMO ONE DZ. Tous droits réservés.",
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité",
+    "toConfigure": "Lien à configurer"
+  },
+  "a11y": {
+    "skipToContent": "Aller au contenu principal"
+  }
+}

@@ -1,0 +1,1031 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "edit": "Edit",
+    "create": "Create",
+    "add": "Add",
+    "search": "Search",
+    "actions": "Actions",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "optional": "optional",
+    "print": "Print",
+    "retry": "Try again",
+    "noResults": "No results.",
+    "yes": "Yes",
+    "no": "No",
+    "all": "All",
+    "back": "Back",
+    "required": "Required field",
+    "requiredHint": "Fields marked with * are required.",
+    "unexpectedError": "Something went wrong. Please try again.",
+    "refresh": "Refresh",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} / {pages}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The requested page does not exist or has moved.",
+    "back": "Back to login"
+  },
+  "roles": {
+    "super_admin": "Super administrator"
+  },
+  "nav": {
+    "overview": "Overview",
+    "agencies": "Agencies",
+    "plans": "Plans",
+    "dashboard": "Dashboard",
+    "employees": "Employees",
+    "agency": "My agency",
+    "subscription": "Subscription",
+    "logout": "Log out",
+    "workspace": "Agency workspace",
+    "platform": "Platform",
+    "menu": "Menu",
+    "accueil": "Home",
+    "about": "About",
+    "contact": "Contact",
+    "how": "How it works",
+    "faq": "FAQ",
+    "login": "Sign in",
+    "create": "Create account"
+  },
+  "auth": {
+    "title": "Super Admin sign in",
+    "subtitle": "Access the platform administration console.",
+    "email": "Email address",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "demoTitle": "Demo account",
+    "demoHint": "Demo mode: the super-admin account accepts any password.",
+    "demoSuper": "Platform super administrator",
+    "brandTagline": "Real estate management for agencies",
+    "brandHeadline": "Manage properties, clients and visits in one place.",
+    "brandPoint1": "Strict separation between agencies",
+    "brandPoint2": "Team, roles and permissions",
+    "brandPoint3": "Subscription and simulated payment",
+    "copyright": "© {year} IMMO ONE DZ"
+  },
+  "register": {
+    "title": "Register my agency",
+    "subtitle": "Create your agency account and primary administrator. Validation is handled by the platform.",
+    "agencySection": "Agency information",
+    "adminSection": "Administrator account",
+    "agencyName": "Agency name",
+    "agencyEmail": "Agency contact email",
+    "agencyEmailHint": "Public address used to contact you.",
+    "phone": "Phone",
+    "city": "City",
+    "address": "Address (optional)",
+    "adminName": "Administrator full name",
+    "adminEmail": "Login email",
+    "adminEmailHint": "This address will be used to sign in.",
+    "password": "Password",
+    "passwordHint": "Minimum 8 characters.",
+    "confirmPassword": "Confirm password",
+    "submit": "Submit request",
+    "submitting": "Submitting request...",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "pendingNote": "Your agency will remain pending until approved by the super administrator.",
+    "validation": {
+      "agencyName": "Enter your agency name.",
+      "email": "Enter a valid email address.",
+      "phone": "Enter a valid phone number.",
+      "city": "Enter your agency city.",
+      "adminName": "Enter the administrator's full name.",
+      "password": "Password must contain at least 8 characters.",
+      "confirm": "Confirm the password.",
+      "passwordMismatch": "The two passwords do not match."
+    },
+    "pending": {
+      "eyebrow": "Registration received",
+      "heading": "Your agency is awaiting validation",
+      "body": "Thank you! Your request has been recorded. Our team is reviewing your agency information before activation.",
+      "delay": "Average validation time is 24 to 48 hours.",
+      "whatNext": "Next steps",
+      "step1": "The super administrator reviews your agency information.",
+      "step2": "You receive an email once your account is activated.",
+      "step3": "You can then sign in and choose your plan.",
+      "contact": "Have a question? Email support@immo.dz.",
+      "backToLogin": "Back to login",
+      "safeClose": "You can safely close this page."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {name}",
+    "subtitle": "Overview of {agency} activity.",
+    "properties": "Properties",
+    "clients": "Clients",
+    "requests": "Requests",
+    "visits": "Visits",
+    "quickActions": "Quick actions",
+    "manageEmployees": "Manage employees",
+    "manageAgency": "Agency profile",
+    "manageSubscription": "Subscription and payment",
+    "planLabel": "Current plan",
+    "noPlan": "No active plan",
+    "planUsage": "Plan usage",
+    "agentsUsed": "{used} / {max} agents",
+    "propertiesUsed": "{used} / {max} properties",
+    "unlimited": "Unlimited",
+    "agencyLabel": "Agency",
+    "roleLabel": "Role",
+    "accountStatus": "Account status",
+    "recentActivity": "Recent activity",
+    "noActivity": "No recent activity to display.",
+    "renewSubscription": "Renew subscription"
+  },
+  "employees": {
+    "title": "Employees",
+    "subtitle": "Manage your agency team and permissions.",
+    "add": "Add employee",
+    "addTitle": "New employee",
+    "editTitle": "Edit employee",
+    "empty": "No employees yet.",
+    "emptyHint": "Add your first team member to get started.",
+    "filteredEmpty": "No employees match your search.",
+    "searchPlaceholder": "Search by name or email",
+    "count": "{count} employee(s)",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "disableTitle": "Deactivate this employee?",
+    "disableConfirm": "{name} will not be able to sign in until reactivated.",
+    "loadFailed": "Unable to load the team.",
+    "selfRoleLocked": "You cannot change your own role.",
+    "upgrade": "Change plan",
+    "limitReached": "Plan limit reached ({max} agents). Upgrade to add an employee.",
+    "limitHint": "{used} / {max} agents used",
+    "selfDisable": "You cannot deactivate your own account.",
+    "managerReadOnly": "Only the agency administrator can edit employees.",
+    "created": "Employee created.",
+    "updated": "Employee updated.",
+    "activated": "Employee activated.",
+    "deactivated": "Employee deactivated."
+  },
+  "agency": {
+    "title": "My agency",
+    "subtitle": "Your agency information and platform status.",
+    "edit": "Edit information",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Information saved.",
+    "readOnly": "Only the agency administrator can edit this information.",
+    "contactTitle": "Contact details",
+    "accountTitle": "Account and subscription",
+    "noPlan": "No plan",
+    "loadFailed": "Unable to load the agency profile."
+  },
+  "subscription": {
+    "title": "Subscription",
+    "subtitle": "Manage your plan and subscription payment.",
+    "currentTitle": "Current subscription",
+    "noPlan": "You do not have an active plan yet.",
+    "noPlanHint": "Choose a plan below to activate your subscription.",
+    "browsePlans": "View plans",
+    "loadFailed": "Unable to load your subscription.",
+    "plansLoadFailed": "Unable to load plans.",
+    "plansEmpty": "No plans are available right now.",
+    "historyLoadFailed": "Unable to load payment history.",
+    "agencyLoadFailed": "Unable to verify agency status.",
+    "payBlocked": "Payment is reserved for an active agency administrator.",
+    "status": {
+      "active": "Active",
+      "pending": "Payment pending",
+      "expired": "Expired"
+    },
+    "expiresAt": "Expires",
+    "startedAt": "Started",
+    "renew": "Renew",
+    "choose": "Choose this plan",
+    "choosePlan": "Subscribe",
+    "changePlan": "Change plan",
+    "currentBadge": "Current plan",
+    "usageTitle": "Usage",
+    "agents": "Agents",
+    "properties": "Properties",
+    "unlimited": "Unlimited",
+    "usedOf": "{used} / {max}",
+    "historyTitle": "Payment history",
+    "historyEmpty": "No payments yet.",
+    "col": {
+      "plan": "Plan",
+      "amount": "Amount",
+      "status": "Status",
+      "date": "Date",
+      "invoice": "Invoice"
+    },
+    "paymentStatus": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "failed": "Failed"
+    },
+    "viewInvoice": "View invoice",
+    "plansTitle": "Our plans",
+    "plansSubtitle": "Choose the plan that fits your agency.",
+    "priceMonth": "DZD / month",
+    "popular": "Recommended",
+    "featuresTitle": "Included",
+    "featureAgents": "Up to {count} agents",
+    "featureProperties": "Up to {count} properties",
+    "featureUnlimitedAgents": "Unlimited agents",
+    "featureUnlimitedProperties": "Unlimited properties",
+    "pendingNotice": "A payment is pending for this plan.",
+    "resumePayment": "Resume payment"
+  },
+  "payment": {
+    "title": "Subscription payment",
+    "subtitle": "Simulated payment — no banking data is collected.",
+    "orderSummary": "Summary",
+    "plan": "Plan",
+    "amount": "Amount",
+    "status": "Status",
+    "statusPending": "Payment pending",
+    "statusPaid": "Paid",
+    "statusFailed": "Failed",
+    "fakeTitle": "Bank card (fake)",
+    "fakeHint": "This form is a simulation. Entered numbers are never sent or stored.",
+    "cardNumber": "Card number",
+    "cardHolder": "Cardholder",
+    "expiry": "Expiry",
+    "cvc": "CVC",
+    "pay": "Pay",
+    "paying": "Processing...",
+    "simulateFailure": "Simulate failure",
+    "simulating": "Processing...",
+    "note": "Only the payment result is sent to the identity service.",
+    "successTitle": "Payment accepted",
+    "successBody": "Your \"{plan}\" plan is now active.",
+    "failedTitle": "Payment declined",
+    "failedBody": "Payment failed. Your plan has not changed. You can try again.",
+    "retryPayment": "Retry payment",
+    "backToSubscription": "Back to subscription",
+    "invoiceTitle": "Invoice",
+    "invoiceNumber": "Invoice number",
+    "invoiceDate": "Date",
+    "billedTo": "Billed to",
+    "paidWith": "Payment method",
+    "paidWithValue": "Simulated bank card",
+    "total": "Total",
+    "print": "Print invoice",
+    "thankYou": "Thank you for your trust.",
+    "notFound": "Payment not found.",
+    "alreadyPaid": "This payment has already been processed.",
+    "securityNote": "No card information is stored, even when simulated.",
+    "blockedTitle": "Payment unavailable",
+    "blockedRole": "Only the agency administrator can pay for the subscription.",
+    "viewAgency": "View my agency",
+    "viewInvoice": "View invoice",
+    "invoiceIssuer": "Real estate platform",
+    "badge": {
+      "success": "Success",
+      "failure": "Failure"
+    }
+  },
+  "admin": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "overview": "Overview",
+      "agencies": "Agencies",
+      "subscriptions": "Subscriptions",
+      "statistics": "Statistics",
+      "settings": "Settings",
+      "section": "Administration",
+      "superAdmin": "Super Admin",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "logout": "Log out",
+      "version": "Super Admin console",
+      "language": "Language"
+    },
+    "search": {
+      "label": "Search for an agency",
+      "placeholder": "Search an agency, a city…",
+      "noResults": "No agency found.",
+      "seeAll": "See all results"
+    },
+    "notifications": {
+      "open": "Open notifications",
+      "title": "Notifications",
+      "empty": "No notifications yet.",
+      "markAllRead": "Mark all as read",
+      "pendingAgency": "New agency awaiting validation: {name}",
+      "pendingHint": "Awaiting validation",
+      "expiring": "{name} subscription ({plan}) is expiring soon",
+      "expiringHint": "Renew within 14 days",
+      "viewOverview": "View overview"
+    },
+    "common": {
+      "retry": "Retry",
+      "close": "Close",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "save": "Save",
+      "saving": "Saving…",
+      "refresh": "Refresh",
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} / {pages}"
+    },
+    "status": {
+      "pending": "Pending",
+      "active": "Active",
+      "suspended": "Suspended",
+      "expired": "Expired"
+    },
+    "payment": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "failed": "Failed"
+    },
+    "units": {
+      "agencies": "agencies"
+    },
+    "counts": {
+      "total": "Agencies",
+      "pending": "Pending",
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "action": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "subtitle": "Global monitoring of the IMMO ONE DZ platform.",
+      "statistics": "Statistics",
+      "manageAgencies": "Manage agencies",
+      "revenueNotice": "Displayed revenue is estimated from the plans of active agencies. No payment aggregates are exposed by the API yet.",
+      "cards": {
+        "agencies": "Agencies",
+        "agenciesHint": "Total registered agencies",
+        "active": "Active subscriptions",
+        "activeHint": "Agencies with an active plan",
+        "revenue": "Monthly revenue",
+        "revenueHint": "Estimated from active plans",
+        "pending": "Pending",
+        "pendingHint": "Agencies to validate"
+      },
+      "growthTitle": "Agency growth",
+      "growthSubtitle": "New agencies per month",
+      "lastMonths": "Last 8 months",
+      "plansTitle": "Plan distribution",
+      "plansSubtitle": "Agencies per offer",
+      "recentTitle": "Recent agencies",
+      "recentSubtitle": "Latest registered agencies",
+      "recentEmpty": "No recent agencies.",
+      "viewAll": "View all",
+      "quickTitle": "Quick actions",
+      "quickSubtitle": "Administration shortcuts",
+      "quickAgencies": "Validate agencies",
+      "quickAgenciesHint": "Approve, suspend or edit",
+      "quickSubscriptions": "Manage subscriptions",
+      "quickSubscriptionsHint": "Renew and change plans",
+      "quickSettings": "Platform settings",
+      "quickSettingsHint": "General, security and billing"
+    },
+    "overview": {
+      "title": "Overview",
+      "subtitle": "Validation queue, plans and recent platform activity.",
+      "manageAgencies": "Manage agencies",
+      "queue": "Agencies awaiting validation",
+      "queueSubtitle": "{count} agency(ies) to process",
+      "noPending": "No agency pending.",
+      "noPendingHint": "All requests have been processed.",
+      "viewAll": "View all",
+      "plans": "Plans",
+      "plansSubtitle": "Catalogue and limits",
+      "managePlans": "Manage offers",
+      "recent": "Recent agencies",
+      "recentSubtitle": "Latest registrations",
+      "system": "Integration status",
+      "systemSubtitle": "Connected services and simulated data",
+      "services": {
+        "agencies": "Agency management",
+        "plans": "Plan catalogue",
+        "subscriptions": "Subscriptions",
+        "settings": "Platform settings",
+        "live": "Connected",
+        "demo": "Demo",
+        "required": "API required",
+        "local": "Local",
+        "summary": "{active} active subscriptions out of {total} · {revenue} / month"
+      },
+      "approved": "Agency {name} has been approved.",
+      "rejected": "Agency {name} has been rejected.",
+      "confirmTitle": "Confirm action",
+      "confirmApprove": "Approve agency {name}? They will be able to sign in immediately.",
+      "confirmReject": "Reject agency {name}? This action is permanent."
+    },
+    "agencies": {
+      "title": "Agencies",
+      "subtitle": "Approve, edit or suspend platform agencies.",
+      "searchLabel": "Search for an agency",
+      "searchPlaceholder": "Name, email, city, manager…",
+      "tabs": {
+        "all": "All"
+      },
+      "filters": {
+        "city": "City",
+        "plan": "Plan",
+        "allCities": "All cities",
+        "allPlans": "All plans",
+        "reset": "Reset"
+      },
+      "col": {
+        "name": "Agency",
+        "city": "City",
+        "contact": "Contact",
+        "plan": "Plan",
+        "status": "Status",
+        "created": "Registered",
+        "actions": "Actions"
+      },
+      "noPlan": "None",
+      "empty": {
+        "title": "No agencies",
+        "description": "New registrations will appear here.",
+        "filteredTitle": "No results",
+        "filteredDescription": "No agency matches these filters."
+      },
+      "showing": "Showing {from} to {to} of {total} agencies",
+      "actionDone": "{action}: {name}.",
+      "saved": "{name} information has been saved.",
+      "edit": "Edit agency",
+      "editTitle": "Edit agency",
+      "form": {
+        "name": "Agency name",
+        "city": "City",
+        "email": "Email",
+        "phone": "Phone",
+        "manager": "Manager",
+        "plan": "Plan"
+      },
+      "updateCapability": "Agency updates are not exposed by the API yet. Edit data in demo mode or request the endpoint from the backend.",
+      "confirmTitle": "Confirm action",
+      "confirmBody": "Do you really want to {action} agency {name}?"
+    },
+    "statistics": {
+      "title": "Statistics",
+      "subtitle": "Analysis of agencies, subscriptions and platform revenue.",
+      "integrationNotice": "Some statistics are estimated: the API does not expose subscriptions or payment aggregates yet.",
+      "cards": {
+        "agencies": "Agencies",
+        "agenciesHint": "Total on the platform",
+        "active": "Active subscriptions",
+        "activeHint": "Agencies with a plan",
+        "revenue": "Monthly revenue",
+        "revenueHint": "Monthly estimate",
+        "pending": "Pending",
+        "pendingHint": "Agencies to validate"
+      },
+      "revenueTitle": "Monthly revenue",
+      "revenueSubtitle": "Sum of subscribed plans",
+      "revenueNote": "Revenue is calculated from the monthly plan price. Real payments are not aggregated yet.",
+      "plansTitle": "Plan distribution",
+      "plansSubtitle": "Number of agencies per offer",
+      "statusTitle": "Subscription status",
+      "statusSubtitle": "Subscription distribution",
+      "growthTitle": "New agencies",
+      "growthSubtitle": "Registrations per month"
+    },
+    "subscriptions": {
+      "title": "Subscriptions",
+      "subtitle": "Track agency subscriptions and manage the platform offers.",
+      "tabs": {
+        "list": "Subscriptions",
+        "offers": "Offers"
+      },
+      "summary": {
+        "total": "Subscriptions",
+        "active": "Active",
+        "attention": "To process",
+        "attentionHint": "{pending} pending · {expired} expired",
+        "revenue": "Monthly revenue"
+      },
+      "searchLabel": "Search a subscription",
+      "searchPlaceholder": "Agency, plan…",
+      "filters": {
+        "status": "Status",
+        "allStatuses": "All statuses"
+      },
+      "col": {
+        "agency": "Agency",
+        "plan": "Plan",
+        "started": "Start",
+        "expires": "Expiry",
+        "price": "Price",
+        "payment": "Payment",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "actions": {
+        "manage": "Manage",
+        "renew": "Renew",
+        "cancel": "Suspend"
+      },
+      "empty": {
+        "title": "No subscriptions",
+        "description": "Agency subscriptions will appear here.",
+        "unavailable": "The subscription API is not available yet."
+      },
+      "notAvailable": "The subscription list is not exposed by the API. Displayed data comes from demo mode.",
+      "renewConfirmTitle": "Renew subscription",
+      "renewConfirmBody": "Renew the subscription of {name} ({plan}) for a new period?",
+      "cancelConfirmTitle": "Suspend subscription",
+      "cancelConfirmBody": "Suspend the subscription of {name}? The agency will also be suspended.",
+      "renewed": "{name} subscription has been renewed.",
+      "cancelled": "{name} subscription has been suspended.",
+      "updated": "{name} subscription has been updated.",
+      "manageTitle": "Manage subscription",
+      "manageCapability": "Subscription management is not exposed by the API yet.",
+      "form": {
+        "plan": "Plan",
+        "status": "Status",
+        "started": "Start",
+        "expires": "Expiry"
+      }
+    },
+    "offers": {
+      "add": "Add an offer",
+      "create": "Create offer",
+      "edit": "Edit offer",
+      "createTitle": "Add an offer",
+      "editTitle": "Edit offer",
+      "subtitle": "Define the price, limits and features of the offer.",
+      "empty": "No offer configured.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "perMonth": "per month",
+      "users": "Users",
+      "agents": "Agents",
+      "properties": "Properties",
+      "unlimited": "Unlimited",
+      "duration": "Duration: {count} month(s)",
+      "durationHint": "Default duration in months",
+      "limitHint": "Empty = unlimited",
+      "capability": "Offer creation is not exposed by the API yet. You can edit existing offers.",
+      "saved": "Offer {name} has been saved.",
+      "form": {
+        "name": "Offer name",
+        "price": "Monthly price",
+        "duration": "Duration (months)",
+        "maxUsers": "Maximum users",
+        "maxAgents": "Maximum agents",
+        "maxProperties": "Maximum properties",
+        "description": "Description",
+        "features": "Features",
+        "featuresHint": "One feature per line.",
+        "featuresPlaceholder": "Property management\nAdvanced statistics\nPriority support",
+        "active": "Active offer",
+        "activeHint": "Inactive offers stay visible but are no longer offered."
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Configure the platform, notifications, security and billing.",
+      "notice": "No platform settings API is available yet. Changes are stored locally in this browser (demo) and are not shared with the backend.",
+      "localOnly": "Local persistence only — no data is sent to the server.",
+      "reset": "Reset",
+      "saved": "Saved",
+      "unsaved": "Unsaved",
+      "saveSection": "Save",
+      "sectionHint": "Fields are validated before saving.",
+      "sections": {
+        "general": {
+          "title": "General",
+          "description": "Platform identity and preferences."
+        },
+        "notifications": {
+          "title": "Notifications",
+          "description": "Email alerts and reminders."
+        },
+        "security": {
+          "title": "Security",
+          "description": "Sessions, passwords and authentication."
+        },
+        "billing": {
+          "title": "Billing",
+          "description": "Invoices, taxes and payment terms."
+        }
+      },
+      "general": {
+        "platformName": "Platform name",
+        "contactEmail": "Contact email",
+        "supportPhone": "Support phone",
+        "currency": "Currency",
+        "timezone": "Timezone",
+        "language": "Default language"
+      },
+      "notifications": {
+        "newAgency": "New agency",
+        "newAgencyHint": "Receive an email on a new registration.",
+        "subscriptionExpiry": "Subscription expiry",
+        "subscriptionExpiryHint": "Receive a reminder before expiry.",
+        "weeklyReport": "Weekly report",
+        "weeklyReportHint": "Receive a summary every Monday.",
+        "systemAlerts": "System alerts",
+        "systemAlertsHint": "Technical notifications and incidents.",
+        "expiryDays": "Advance notice (days)",
+        "expiryDaysHint": "Between 1 and 90 days."
+      },
+      "security": {
+        "sessionTimeout": "Session expiry (min)",
+        "sessionTimeoutHint": "Between 5 and 240 minutes.",
+        "minPassword": "Minimum password length",
+        "rotationDays": "Password rotation (days)",
+        "rotationHint": "0 = never.",
+        "require2fa": "Require two-factor authentication",
+        "require2faHint": "Mandatory for all administrators."
+      },
+      "billing": {
+        "invoicePrefix": "Invoice prefix",
+        "invoicePrefixHint": "E.g. INV",
+        "billingEmail": "Billing email",
+        "taxRate": "VAT rate (%)",
+        "paymentTerms": "Payment terms (days)",
+        "paymentTermsHint": "Number of days before due date.",
+        "autoRenew": "Automatic renewal",
+        "autoRenewHint": "Renew subscriptions when due."
+      }
+    },
+    "validation": {
+      "required": "Required field.",
+      "email": "Invalid email address.",
+      "price": "The price must be positive.",
+      "duration": "The duration must be at least 1 month.",
+      "number": "Invalid numeric value.",
+      "days": "Enter a number of days between 1 and 90.",
+      "timeout": "Enter a duration between 5 and 240 minutes.",
+      "password": "Enter a length between 6 and 64 characters.",
+      "rotation": "Enter a number of days between 0 and 365.",
+      "percent": "Enter a percentage between 0 and 100.",
+      "terms": "Enter a number of days between 0 and 365."
+    }
+  },
+  "plans": {
+    "title": "Plan management",
+    "hint": "Leave a limit field empty for unlimited.",
+    "price": "Price (DZD / month)",
+    "maxAgents": "Maximum agents",
+    "maxProperties": "Maximum properties",
+    "unlimited": "Unlimited",
+    "save": "Save",
+    "saved": "Saved",
+    "name": "Plan name",
+    "description": "Description",
+    "validation": {
+      "price": "Price must be zero or greater.",
+      "agents": "Agent limit must be zero or greater.",
+      "properties": "Property limit must be zero or greater."
+    }
+  },
+  "errors": {
+    "unknown_error": "Something went wrong. Please try again.",
+    "network_error": "Server unreachable. Check your connection.",
+    "invalid_credentials": "Incorrect email or password.",
+    "invalid_email": "Invalid email address.",
+    "weak_password": "Password must contain at least 8 characters.",
+    "password_mismatch": "Passwords do not match.",
+    "email_already_used": "This email address is already in use.",
+    "name_required": "Name is required.",
+    "agency_pending": "Your agency is awaiting validation.",
+    "agency_suspended": "Your agency is suspended.",
+    "agency_not_active": "Your agency is not active yet.",
+    "account_disabled": "Your account is disabled.",
+    "agent_limit_reached": "Agent limit for this plan reached.",
+    "property_limit_reached": "Property limit for this plan reached.",
+    "plan_not_found": "Plan not found.",
+    "payment_not_found": "Payment not found.",
+    "payment_already_paid": "This payment has already been processed.",
+    "payment_not_pending": "This payment is no longer pending.",
+    "forbidden": "You do not have permission for this action.",
+    "not_found": "Item not found.",
+    "validation_error": "Some fields are invalid.",
+    "self_deactivation": "You cannot deactivate your own account."
+  },
+  "landing": {
+    "meta": {
+      "title": "Real estate management, simply connected",
+      "description": "IMMO ONE DZ centralizes your agency, properties, clients and operations in one clear workspace built to save you time."
+    },
+    "a11y": {
+      "skipToContent": "Skip to content"
+    },
+    "header": {
+      "brandHome": "IMMO ONE DZ — Home",
+      "navLabel": "Main navigation",
+      "mobileMenu": "Mobile menu",
+      "menuOpen": "Open menu",
+      "menuClose": "Close menu",
+      "language": "Language",
+      "login": "Log in",
+      "createSpace": "Create my workspace",
+      "nav": {
+        "home": "Home",
+        "features": "Features",
+        "solutions": "Solutions",
+        "pricing": "Pricing",
+        "contact": "Contact",
+        "faq": "FAQ"
+      }
+    },
+    "account": {
+      "signedInAs": "Signed in as",
+      "workspace": "My workspace",
+      "logout": "Log out",
+      "menuLabel": "Account menu"
+    },
+    "hero": {
+      "eyebrow": "YOUR REAL ESTATE PARTNER",
+      "title": "Your real estate agency, simplified and connected.",
+      "description": "IMMO ONE DZ centralizes your agency, properties, clients and operations in one workspace designed to save you time.",
+      "primaryCta": "Discover the platform",
+      "secondaryCta": "See features",
+      "trustNote": "Built for real estate agencies in Algeria.",
+      "imageAlt": "Contemporary luxury villa in Algeria",
+      "demoLabel": "Platform preview",
+      "demoNote": "A clear space to run your business.",
+      "dashboard": {
+        "brand": "IMMO ONE DZ",
+        "brandSub": "Agency workspace",
+        "role": "Administrator",
+        "nav": [
+          "Dashboard",
+          "Properties",
+          "Clients",
+          "Visits",
+          "Transactions",
+          "Settings"
+        ],
+        "greeting": "Dashboard",
+        "subtitle": "Overview of your activity",
+        "addProperty": "Add property",
+        "stats": [
+          {
+            "label": "Active properties",
+            "value": "128",
+            "hint": "+12 this month"
+          },
+          {
+            "label": "Clients",
+            "value": "84",
+            "hint": "+6 new"
+          },
+          {
+            "label": "Revenue",
+            "value": "4.2 M",
+            "hint": "DZD this month"
+          }
+        ],
+        "chartTitle": "Monthly activity",
+        "chartLegend": [
+          "Sales",
+          "Rentals"
+        ],
+        "chartMonths": [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun"
+        ],
+        "chartSummary": "Chart showing sales and rentals over six months.",
+        "nextVisit": {
+          "title": "Next visit",
+          "time": "14:30",
+          "property": "Villa Hydra",
+          "client": "Mr. Benali"
+        },
+        "recentTransactions": "Recent transactions",
+        "transactions": [
+          {
+            "property": "Downtown apartment",
+            "type": "Sale",
+            "amount": "24 M DZD",
+            "status": "Completed",
+            "tone": "done"
+          },
+          {
+            "property": "El Biar villa",
+            "type": "Rental",
+            "amount": "180 K DZD",
+            "status": "In progress",
+            "tone": "progress"
+          }
+        ]
+      }
+    },
+    "benefits": {
+      "items": [
+        {
+          "icon": "portfolio",
+          "title": "Centralized agency management.",
+          "description": "Properties, clients and operations in one place."
+        },
+        {
+          "icon": "team",
+          "title": "A well-organized team.",
+          "description": "Clear roles and smooth day-to-day collaboration."
+        },
+        {
+          "icon": "workspace",
+          "title": "Complete visibility over your activity.",
+          "description": "Track performance and make the right decisions."
+        }
+      ]
+    },
+    "features": {
+      "label": "FEATURES",
+      "title": "Less scattered.\nMore perspective.",
+      "intro": "The essential tools gathered in one space to run your agency with clarity.",
+      "items": [
+        {
+          "icon": "building",
+          "title": "Property management",
+          "description": "Centralize your properties and keep a clear view of your portfolio."
+        },
+        {
+          "icon": "users",
+          "title": "Client management",
+          "description": "Organize your contacts and track every business relationship."
+        },
+        {
+          "icon": "transactions",
+          "title": "Transaction tracking",
+          "description": "Keep visibility over sales, rentals and operations."
+        },
+        {
+          "icon": "team",
+          "title": "User management",
+          "description": "Organize your team and assign responsibilities."
+        },
+        {
+          "icon": "chart",
+          "title": "Dashboards",
+          "description": "Track performance and essential indicators."
+        },
+        {
+          "icon": "calendar",
+          "title": "Simplified communication",
+          "description": "Make follow-ups and collaboration easier."
+        }
+      ]
+    },
+    "showcase": {
+      "label": "A NEW WAY TO MANAGE",
+      "title": "Your field expertise.\nOur digital simplicity.",
+      "description": "Focus on your craft. IMMO ONE DZ supports your daily agency management with tools designed for your business.",
+      "points": [
+        "Centralize your activity.",
+        "Simplify your operations.",
+        "See your performance clearly."
+      ],
+      "cta": "Discover our solutions",
+      "imageAlt": "Modern luxury villa with contemporary architecture",
+      "overlayTitle": "A space designed for your agency",
+      "overlayNote": "Simple, elegant, effective."
+    },
+    "how": {
+      "label": "HOW IT WORKS",
+      "title": "A fresh start, in three steps.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Create your workspace",
+          "description": "Set up your agency and prepare your working environment."
+        },
+        {
+          "number": "02",
+          "title": "Customize your activity",
+          "description": "Add your properties, clients and team."
+        },
+        {
+          "number": "03",
+          "title": "Start with confidence",
+          "description": "Manage your business from one centralized space."
+        }
+      ]
+    },
+    "pricing": {
+      "label": "PRICING",
+      "title": "The space that grows your agency.",
+      "intro": "A solution adapted to every stage of your growth.",
+      "note": "Pricing is adapted to your agency's needs. Contact us for a tailored offer.",
+      "plans": [
+        {
+          "name": "ESSENTIAL",
+          "tagline": "For agencies starting with the essentials.",
+          "price": "Custom",
+          "features": [
+            "Property management",
+            "Client management",
+            "Contact management",
+            "Essential features"
+          ],
+          "cta": "Discover the plan"
+        },
+        {
+          "name": "TEAM",
+          "tagline": "For teams that want to manage and collaborate effectively.",
+          "price": "Custom",
+          "features": [
+            "Property management",
+            "Client management",
+            "Team management",
+            "Performance tracking",
+            "Advanced features"
+          ],
+          "cta": "Choose this plan"
+        },
+        {
+          "name": "NETWORK",
+          "tagline": "For growing agencies and multi-agency organizations.",
+          "price": "Custom",
+          "features": [
+            "Advanced management",
+            "Team organization",
+            "Extended features",
+            "Dedicated support"
+          ],
+          "cta": "Learn more"
+        }
+      ]
+    },
+    "faq": {
+      "label": "IT STARTS WITH CLARITY",
+      "title": "It all starts\nwith clarity.",
+      "description": "Answers to the questions you may have before getting started.",
+      "cta": "Contact us",
+      "items": [
+        {
+          "question": "Who is IMMO ONE DZ for?",
+          "answer": "IMMO ONE DZ is built for real estate agencies in Algeria that want to centralize management, organize their team and track activity from one place."
+        },
+        {
+          "question": "Can I manage multiple collaborators?",
+          "answer": "Yes. The platform lets you organize your team, assign roles and collaborate effectively based on your agency's needs."
+        },
+        {
+          "question": "How does the right plan for my agency work?",
+          "answer": "We offer plans adapted to your agency's size and goals. Contact us to define the most suitable offer."
+        },
+        {
+          "question": "How do I get started with IMMO ONE DZ?",
+          "answer": "Create your workspace, set up your agency, then add your properties and clients. Our team supports you for a smooth start."
+        }
+      ]
+    },
+    "cta": {
+      "label": "READY TO START",
+      "title": "Closer to your clients.\nFurther with your projects.",
+      "description": "Centralize your agency and move forward with a clearer view of your business.",
+      "button": "Create my workspace"
+    },
+    "footer": {
+      "tagline": "The real estate management platform built for agencies in Algeria.",
+      "platformTitle": "Discover",
+      "platformLinks": {
+        "home": "Home",
+        "features": "Features",
+        "solutions": "Solutions",
+        "pricing": "Pricing"
+      },
+      "companyTitle": "About",
+      "companyLinks": {
+        "about": "About us",
+        "contact": "Contact",
+        "faq": "FAQ"
+      },
+      "accountTitle": "Company",
+      "accountLinks": {
+        "login": "Log in",
+        "register": "Create account",
+        "terms": "Terms of use"
+      },
+      "contactTitle": "Contact",
+      "contactLink": "Contact us",
+      "country": "Algeria",
+      "copyright": "© 2026 IMMO ONE DZ. All rights reserved.",
+      "legal": "Legal notice",
+      "privacy": "Privacy policy",
+      "toConfigure": "To configure"
+    }
+  }
+}
