@@ -112,19 +112,11 @@ function RegisterPageContent() {
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <Link href="/" className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
             <Image src={landingAssets.logo} alt={t('landing.meta.title')} width={44} height={44} className="h-10 w-10 object-contain sm:h-11 sm:w-11" priority />
-            <div className="leading-none">
-              <p className="text-[1.05rem] font-semibold tracking-[0.01em] text-brand">
-                IMMO ONE <span className="text-accent-ink">DZ</span>
-              </p>
-              <p className="mt-1 text-[0.6rem] font-medium uppercase tracking-[0.2em] text-muted">{t('auth.brandTagline')}</p>
-            </div>
+            <p className="text-[1.05rem] font-semibold tracking-[0.01em] text-brand">
+              IMMO ONE <span className="text-accent-ink">DZ</span>
+            </p>
           </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-medium text-muted transition hover:bg-white/70 hover:text-brand sm:inline-flex">
-              {t('register.loginLink')}
-            </Link>
-            <LangSwitcher />
-          </div>
+          <LangSwitcher />
         </div>
       </header>
 
@@ -133,11 +125,7 @@ function RegisterPageContent() {
           <aside className="overflow-hidden rounded-[2rem] bg-brand p-7 text-white shadow-[0_30px_80px_-30px_rgba(20,43,82,0.55)] sm:p-9">
             <div className="relative">
               <div aria-hidden="true" className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-accent/15 blur-2xl" />
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3.5 py-1.5 text-[0.66rem] font-bold uppercase tracking-[0.2em] text-accent-light">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                {t('register.planSection')}
-              </p>
-              <h1 className="mt-6 max-w-md text-[2rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[2.5rem]">
+              <h1 className="max-w-md text-[2rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[2.5rem]">
                 {t('register.title')}
               </h1>
               <p className="mt-4 max-w-md text-sm leading-7 text-white/72 sm:text-[0.98rem]">
