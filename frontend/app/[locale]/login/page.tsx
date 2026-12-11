@@ -180,7 +180,7 @@ export default function LoginPage() {
 
             <p className="mt-6 text-sm text-muted">
               <Link href="/register" className="font-medium text-brand underline decoration-accent/50 underline-offset-4 hover:text-accent-ink">
-                {t('landing.header.ctaRegister')}
+                {t('landing.header.createSpace')}
               </Link>
             </p>
 

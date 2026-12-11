@@ -433,10 +433,6 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                   <div className="border-b border-admin-line px-4 py-3">
                     <p className="truncate text-sm font-bold text-admin-navy">{user.name}</p>
                     <p className="truncate text-[0.7rem] text-admin-muted">{user.email}</p>
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-admin-success-ink/25 bg-admin-success px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-admin-success-ink">
-                      <AdminIcon name="shield" size={11} />
-                      {t('nav.superAdmin')}
-                    </span>
                   </div>
                   <div className="p-1.5">
                     <Link
