@@ -55,15 +55,16 @@ export function SiteHeader() {
     <header
       data-testid="site-header"
       className={cn(
-        'sticky top-0 z-40 border-b bg-surface/92 backdrop-blur-md transition-all duration-300',
-        scrolled ? 'border-brand/10 shadow-sm shadow-brand/[0.04]' : 'border-brand/[0.06]',
+        'sticky top-0 z-40 transition-all duration-300',
+        scrolled
+          ? 'bg-surface/88 shadow-[0_8px_30px_-18px_rgba(20,43,82,0.18)] backdrop-blur-xl'
+          : 'bg-surface/70 backdrop-blur-md',
       )}
     >
-      <div aria-hidden="true" className="h-[2px] w-full bg-gradient-to-r from-transparent via-brand/25 to-transparent" />
       <div
         className={cn(
-          'mx-auto flex w-full max-w-[84rem] items-center justify-between gap-4 px-5 transition-all duration-300 sm:px-8 lg:px-10',
-          scrolled ? 'min-h-16 py-2' : 'min-h-20 py-3',
+          'mx-auto flex w-full max-w-[84rem] items-center justify-between gap-5 px-5 transition-all duration-300 sm:px-8 lg:px-10',
+          scrolled ? 'min-h-[4.25rem] py-2.5' : 'min-h-[5.25rem] py-3.5',
         )}
       >
         <Link
@@ -81,7 +82,7 @@ export function SiteHeader() {
           />
         </Link>
 
-        <nav aria-label={t('navLabel')} className="hidden items-center gap-6 xl:flex">
+        <nav aria-label={t('navLabel')} className="hidden items-center gap-7 xl:flex">
           {navItems.map((item) => {
             const id = item.href.replace('#', '');
             const isActive = active === id;
@@ -90,16 +91,16 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'relative rounded-md py-2 text-[0.92rem] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-                  isActive ? 'text-brand' : 'text-brand/75 hover:text-brand',
+                  'relative rounded-md px-0.5 py-2 text-[0.86rem] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                  isActive ? 'text-brand' : 'text-muted hover:text-brand',
                 )}
               >
                 {item.label}
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-accent transition-transform duration-300',
-                    isActive ? 'scale-x-100' : 'scale-x-0',
+                    'absolute inset-x-1 -bottom-0.5 h-[1.5px] rounded-full bg-accent transition-all duration-300',
+                    isActive ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0',
                   )}
                 />
               </a>
@@ -119,7 +120,6 @@ export function SiteHeader() {
           <MobileMenu navItems={navItems} />
         </div>
       </div>
-      <span aria-hidden="true" className="scroll-progress" />
     </header>
   );
 }
