@@ -17,27 +17,28 @@ export function DashboardPreview({ content, className }: Props) {
     <div
       data-testid="dashboard-preview"
       className={cn(
-        'rounded-2xl border border-white/90 bg-white/96 p-2 shadow-[0_28px_60px_-20px_rgba(20,43,82,0.35)] ring-1 ring-brand/5 backdrop-blur sm:p-2.5',
+        'group rounded-[1.5rem] border border-white/80 bg-white/90 p-2.5 shadow-[0_32px_80px_-24px_rgba(19,42,84,0.38)] ring-1 ring-[#132A54]/[0.06] backdrop-blur-sm transition duration-500 hover:-translate-y-1 hover:shadow-[0_40px_90px_-24px_rgba(19,42,84,0.42)] sm:p-3',
         className,
       )}
     >
-      <div className="overflow-hidden rounded-xl border border-line bg-surface-card">
-        <div className="flex items-center justify-between gap-3 border-b border-brand/10 bg-brand px-3 py-2 text-white">
-          <div className="flex items-center gap-2">
-            <span className="grid h-5 w-5 place-items-center rounded-md bg-white/10 text-[0.5rem] font-bold text-accent-light">IO</span>
+      <div className="overflow-hidden rounded-[1rem] border border-[#D9D9D9] bg-[#FEF9E4]">
+        <div className="flex items-center justify-between gap-3 border-b border-[#132A54]/10 bg-[#132A54] px-3.5 py-2.5 text-white">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-6 w-6 place-items-center rounded-lg bg-white/10 text-[0.52rem] font-bold text-[#D8BB7B] ring-1 ring-white/10">IO</span>
             <div className="min-w-0">
-              <p className="truncate text-[0.62rem] font-semibold leading-tight">IMMO ONE DZ</p>
-              <p className="truncate text-[0.45rem] text-white/65">{content.brandSub}</p>
+              <p className="truncate text-[0.66rem] font-semibold leading-tight tracking-[0.01em]">IMMO ONE DZ</p>
+              <p className="truncate text-[0.46rem] text-white/60">{content.brandSub}</p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-1 text-[0.45rem] font-medium text-white/85">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-light" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[0.46rem] font-medium text-white/85 ring-1 ring-white/10">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C7A15A]" />
             {content.role ?? 'Admin'}
           </span>
         </div>
 
-        <div className="flex">
-          <aside className="hidden w-[108px] shrink-0 border-e border-line bg-[#f3f3ef] p-2.5 sm:block">
+        <div className="flex min-h-[320px]">
+          <aside className="hidden w-[118px] shrink-0 border-e border-[#D9D9D9] bg-white p-2.5 sm:block">
+            <p className="px-2 pb-2 text-[0.42rem] font-bold uppercase tracking-[0.14em] text-[#777777]">Menu</p>
             <nav aria-label={content.brandSub}>
               <ul className="grid gap-1">
                 {content.nav.slice(0, 6).map((item, index) => {
@@ -46,11 +47,13 @@ export function DashboardPreview({ content, className }: Props) {
                     <li key={item}>
                       <span
                         className={cn(
-                          'flex items-center gap-2 rounded-lg px-2 py-1.5 text-[0.58rem] font-medium leading-tight',
-                          active ? 'bg-brand text-white' : 'text-brand/70',
+                          'flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.58rem] font-medium leading-tight transition-colors duration-200',
+                          active
+                            ? 'bg-[#132A54] text-white shadow-sm'
+                            : 'text-[#252525]/72 hover:bg-[#F6F6F6] hover:text-[#252525]',
                         )}
                       >
-                        <LandingIcon name={NAV_ICONS[index] ?? 'dashboard'} size={10} className={active ? 'text-accent-light' : 'text-brand/50'} />
+                        <LandingIcon name={NAV_ICONS[index] ?? 'dashboard'} size={10} className={active ? 'text-[#D8BB7B]' : 'text-[#777777]'} />
                         <span className="truncate">{item}</span>
                       </span>
                     </li>
@@ -60,70 +63,86 @@ export function DashboardPreview({ content, className }: Props) {
             </nav>
           </aside>
 
-          <div className="min-w-0 flex-1 p-2.5 sm:p-3">
-            <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 p-3 sm:p-3.5">
+            <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate text-[0.78rem] font-bold text-brand sm:text-[0.95rem]">{content.greeting}</p>
-                <p className="mt-0.5 truncate text-[0.5rem] text-muted sm:text-[0.58rem]">{content.subtitle}</p>
+                <p className="truncate text-[0.88rem] font-bold tracking-[-0.01em] text-[#252525] sm:text-[1rem]">{content.greeting}</p>
+                <p className="mt-1 truncate text-[0.52rem] text-[#777777] sm:text-[0.6rem]">{content.subtitle}</p>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-brand px-2 py-1 text-[0.46rem] font-semibold text-white">
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#C7A15A] px-2.5 py-1.5 text-[0.48rem] font-semibold text-white shadow-sm transition duration-200 group-hover:bg-[#b8914e]">
                 <LandingIcon name="plus" size={9} />
                 {content.addProperty}
               </span>
             </div>
 
-            <div className="mt-2.5 grid grid-cols-3 gap-1.5 sm:gap-2">
+            <div className="mt-3 grid grid-cols-3 gap-2">
               {content.stats.map((stat, index) => (
-                <div key={stat.label} className={`motion-rise motion-delay-${Math.min(index + 1, 5)} rounded-lg border border-line bg-white p-2`}>
-                  <p className="truncate text-[0.48rem] font-medium text-muted sm:text-[0.55rem]">{stat.label}</p>
-                  <p className="mt-1 text-sm font-bold leading-none text-brand sm:text-[1.15rem]">{stat.value}</p>
-                  <p className="mt-1 truncate text-[0.44rem] font-medium text-accent-ink sm:text-[0.52rem]">{stat.hint}</p>
+                <div
+                  key={stat.label}
+                  className="rounded-xl border border-[#D9D9D9] bg-white p-2.5 shadow-[0_1px_2px_rgba(19,42,84,0.03)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C7A15A]/35 hover:shadow-[0_10px_20px_-14px_rgba(19,42,84,0.25)]"
+                  style={{ animationDelay: `${index * 80}ms` }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-[0.48rem] font-medium text-[#777777] sm:text-[0.56rem]">{stat.label}</p>
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#FEF9E4] text-[#C7A15A] ring-1 ring-[#D9D9D9]">
+                      <LandingIcon name={NAV_ICONS[index] ?? 'dashboard'} size={9} />
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[1rem] font-bold leading-none tracking-[-0.02em] text-[#132A54] sm:text-[1.2rem]">{stat.value}</p>
+                  <p className="mt-1.5 truncate text-[0.44rem] font-medium text-[#C7A15A] sm:text-[0.52rem]">{stat.hint}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-2.5 grid gap-2 sm:grid-cols-[1.2fr_0.8fr]">
-              <div className="rounded-lg border border-line bg-white p-2.5">
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-[1.18fr_0.82fr]">
+              <div className="rounded-xl border border-[#D9D9D9] bg-white p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[0.58rem] font-semibold text-brand sm:text-[0.65rem]">{content.chartTitle}</p>
-                  <div className="flex items-center gap-2 text-[0.44rem] text-muted">
-                    <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-brand" />{content.chartLegend[0]}</span>
-                    <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-accent" />{content.chartLegend[1]}</span>
+                  <div>
+                    <p className="text-[0.62rem] font-semibold text-[#252525] sm:text-[0.7rem]">{content.chartTitle}</p>
+                    <p className="mt-0.5 text-[0.42rem] text-[#777777]">Aperçu mensuel</p>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-[0.44rem] text-[#777777]">
+                    <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#132A54]" />{content.chartLegend[0]}</span>
+                    <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#C7A15A]" />{content.chartLegend[1]}</span>
                   </div>
                 </div>
-                <div className="mt-3 flex h-[78px] items-end gap-1.5 sm:h-[92px]">
+                <div className="mt-4 flex h-[92px] items-end gap-1.5 sm:h-[104px]">
                   {bars.map((h, i) => (
-                    <div key={content.chartMonths[i] ?? i} className="flex flex-1 flex-col items-center gap-1">
-                      <div className="flex h-full w-full items-end justify-center gap-[2px]">
-                        <span className="w-full max-w-[10px] rounded-t-sm bg-brand/85" style={{ height: `${h}%` }} />
-                        <span className="w-full max-w-[10px] rounded-t-sm bg-accent/70" style={{ height: `${bars2[i]}%` }} />
+                    <div key={content.chartMonths[i] ?? i} className="group/bar flex flex-1 flex-col items-center gap-1.5">
+                      <div className="flex h-full w-full items-end justify-center gap-[3px]">
+                        <span className="w-full max-w-[10px] rounded-t-[4px] bg-[#132A54] transition-all duration-500 group-hover/bar:opacity-90" style={{ height: `${h}%` }} />
+                        <span className="w-full max-w-[10px] rounded-t-[4px] bg-[#C7A15A]/80 transition-all duration-500 group-hover/bar:bg-[#C7A15A]" style={{ height: `${bars2[i]}%` }} />
                       </div>
-                      <span className="text-[0.36rem] text-muted sm:text-[0.42rem]">{content.chartMonths[i]}</span>
+                      <span className="text-[0.36rem] font-medium text-[#777777] sm:text-[0.42rem]">{content.chartMonths[i]}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="flex min-w-0 flex-col justify-between rounded-lg border border-line bg-brand p-3 text-white">
+              <div className="flex min-w-0 flex-col justify-between rounded-xl border border-[#132A54]/10 bg-[#132A54] p-3.5 text-white">
                 <div>
-                  <p className="text-[0.48rem] font-semibold uppercase tracking-[0.12em] text-accent-light">{content.nextVisit.title}</p>
-                  <p className="mt-2 text-[1.2rem] font-bold leading-none sm:text-[1.5rem]">{content.stats[2]?.value ?? '4,2 M'}</p>
-                  <p className="mt-1 text-[0.5rem] text-white/70">{content.stats[2]?.hint ?? 'DA'}</p>
+                  <p className="text-[0.48rem] font-semibold uppercase tracking-[0.14em] text-[#D8BB7B]">{content.nextVisit.title}</p>
+                  <p className="mt-3 text-[1.35rem] font-bold leading-none tracking-[-0.02em] sm:text-[1.7rem]">{content.stats[2]?.value ?? '4,2 M'}</p>
+                  <p className="mt-1.5 text-[0.52rem] text-white/60">{content.stats[2]?.hint ?? 'DA'}</p>
                 </div>
-                <div className="mt-4 space-y-2">
-                  <div className="flex items-center justify-between text-[0.48rem] text-white/75">
-                    <span>{content.transactions[0]?.property ?? 'Vente'}</span>
-                    <span className="font-semibold text-accent-light">{content.transactions[0]?.amount ?? ''}</span>
+                <div className="mt-5 space-y-3">
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-[0.5rem] text-white/75">
+                      <span>{content.transactions[0]?.property ?? 'Vente'}</span>
+                      <span className="font-semibold text-[#D8BB7B]">{content.transactions[0]?.amount ?? ''}</span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                      <span className="block h-full w-[72%] rounded-full bg-gradient-to-r from-[#C7A15A] to-[#D8BB7B] transition-all duration-700" />
+                    </div>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-                    <span className="block h-full w-[72%] rounded-full bg-gradient-to-r from-accent to-accent-light" />
-                  </div>
-                  <div className="flex items-center justify-between text-[0.48rem] text-white/75">
-                    <span>{content.transactions[1]?.property ?? 'Location'}</span>
-                    <span className="font-semibold text-accent-light">{content.transactions[1]?.amount ?? ''}</span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-                    <span className="block h-full w-[48%] rounded-full bg-gradient-to-r from-accent to-accent-light" />
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-[0.5rem] text-white/75">
+                      <span>{content.transactions[1]?.property ?? 'Location'}</span>
+                      <span className="font-semibold text-[#D8BB7B]">{content.transactions[1]?.amount ?? ''}</span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                      <span className="block h-full w-[48%] rounded-full bg-gradient-to-r from-[#C7A15A] to-[#D8BB7B] transition-all duration-700" />
+                    </div>
                   </div>
                 </div>
               </div>

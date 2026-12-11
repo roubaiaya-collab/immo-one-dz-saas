@@ -26,7 +26,7 @@ export const landingLinks = {
 
 export const landingAssets = {
   logo: '/logo-transparent.png',
-  villa: '/real-estate.jpg',
+  villa: '/LAND.png',
 } as const;
 
 export function isConfiguredLink(href: string | null | undefined): href is string {
