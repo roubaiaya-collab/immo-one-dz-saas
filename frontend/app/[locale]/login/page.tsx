@@ -178,6 +178,12 @@ export default function LoginPage() {
               </button>
             </form>
 
+            <p className="mt-6 text-sm text-muted">
+              <Link href="/register" className="font-medium text-brand underline decoration-accent/50 underline-offset-4 hover:text-accent-ink">
+                {t('landing.header.ctaRegister')}
+              </Link>
+            </p>
+
             {USE_MOCKS && (
               <div className="mt-7 rounded-2xl border border-dashed border-line bg-surface/60 p-4">
                 <p className="text-xs font-semibold text-brand">{t('auth.demoTitle')}</p>

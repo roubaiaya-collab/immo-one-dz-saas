@@ -305,6 +305,70 @@ export function rejectAgency(id: string) {
   commit();
 }
 
+export type AgencyRegistrationInput = {
+  agency_name: string;
+  agency_email: string;
+  phone: string;
+  city: string;
+  address?: string;
+  manager_name: string;
+  admin_email: string;
+  plan_name: string;
+};
+
+export function createAgencyRegistration(input: AgencyRegistrationInput): Agency {
+  const store = ready();
+  const name = input.agency_name.trim();
+  const email = (input.agency_email || input.admin_email).trim().toLowerCase();
+  const managerName = input.manager_name.trim();
+  const city = input.city.trim();
+  const phone = input.phone.trim();
+
+  if (!name || !email || !managerName || !city || !phone) {
+    throw new ApiError(400, 'validation_error');
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new ApiError(400, 'invalid_email');
+  }
+  if (store.agencies.some((a) => a.email.trim().toLowerCase() === email || a.name.trim().toLowerCase() === name.toLowerCase())) {
+    throw new ApiError(409, 'agency_already_exists');
+  }
+
+  const plan = store.plans.find((p) => p.name.toLowerCase() === input.plan_name.trim().toLowerCase()) ?? store.plans[0];
+  const now = isoDate();
+  const agency: Agency = {
+    id: nextId('a'),
+    name,
+    city,
+    email,
+    phone,
+    status: 'pending',
+    plan: plan?.name ?? input.plan_name,
+    manager_name: managerName,
+    created_at: now,
+  };
+  store.agencies = [agency, ...store.agencies];
+
+  if (plan) {
+    const subscription: AgencySubscription = {
+      id: nextId('sub-'),
+      agency_id: agency.id,
+      agency_name: agency.name,
+      plan_id: plan.id,
+      plan_name: plan.name,
+      started_at: now,
+      expires_at: addMonths(new Date(), plan.duration_months ?? 1),
+      price: plan.price,
+      payment_status: 'pending',
+      status: 'pending',
+    };
+    store.subscriptions = [subscription, ...store.subscriptions];
+  }
+
+  commit();
+  return agency;
+}
+
 // ---- Plans ----------------------------------------------------------------
 
 export function getPlans(): Plan[] {

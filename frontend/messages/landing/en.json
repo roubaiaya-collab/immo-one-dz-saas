@@ -1,79 +1,78 @@
 {
   "meta": {
-    "title": "Property management, simply connected",
-    "description": "IMMO ONE DZ centralises the management of your properties, clients, viewings and transactions in a single intelligent platform, built for real-estate agencies in Algeria."
+    "title": "Real estate management, simply connected",
+    "description": "IMMO ONE DZ centralizes your agency, properties, clients and operations in one clear workspace built to save you time."
+  },
+  "a11y": {
+    "skipToContent": "Skip to content"
   },
   "header": {
     "brandHome": "IMMO ONE DZ — Home",
+    "navLabel": "Main navigation",
+    "mobileMenu": "Mobile menu",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "language": "Language",
+    "login": "Log in",
+    "createSpace": "Create my workspace",
     "nav": {
       "home": "Home",
       "features": "Features",
-      "about": "About",
+      "solutions": "Solutions",
       "pricing": "Pricing",
-      "contact": "Contact"
-    },
-    "navLabel": "Main navigation",
-    "language": "Languages",
-    "languageCurrent": "English",
-    "languageSoon": "Coming soon",
-    "login": "Sign in",
-    "register": "Agency area",
-    "menuOpen": "Open menu",
-    "menuClose": "Close menu",
-    "mobileMenu": "Navigation menu"
+      "contact": "Contact",
+      "faq": "FAQ"
+    }
   },
   "account": {
-    "menuLabel": "Open profile menu",
     "signedInAs": "Signed in as",
-    "profile": "Profile",
     "workspace": "My workspace",
-    "agencyProfile": "Agency profile",
-    "logout": "Sign out"
+    "logout": "Log out",
+    "menuLabel": "Account menu"
   },
   "hero": {
-    "eyebrow": "THE NEW DAY-TO-DAY FOR YOUR AGENCY",
-    "title": "Your real-estate agency, simplified and connected.",
-    "description": "IMMO ONE DZ centralises the management of your properties, clients, viewings and transactions in a single intelligent platform, built for real-estate agencies in Algeria.",
-    "primaryCta": "Open my workspace",
-    "secondaryCta": "Explore the platform",
-    "noteOne": "Built for real estate in Algeria.",
-    "noteTwo": "One workspace. Your entire business.",
-    "imageAlt": "Contemporary villa with a pool, illustrating premium real estate in Algeria",
-    "demoLabel": "Demo preview",
-    "demoNote": "Demonstration data — no real commercial figures.",
+    "eyebrow": "YOUR REAL ESTATE PARTNER",
+    "title": "Your real estate agency, simplified and connected.",
+    "description": "IMMO ONE DZ centralizes your agency, properties, clients and operations in one workspace designed to save you time.",
+    "primaryCta": "Discover the platform",
+    "secondaryCta": "See features",
+    "trustNote": "Built for real estate agencies in Algeria.",
+    "imageAlt": "Contemporary luxury villa in Algeria",
+    "demoLabel": "Platform preview",
+    "demoNote": "A clear space to run your business.",
     "dashboard": {
       "brand": "IMMO ONE DZ",
       "brandSub": "Agency workspace",
       "role": "Administrator",
       "nav": [
         "Dashboard",
-        "My properties",
-        "My clients",
-        "Viewings",
+        "Properties",
+        "Clients",
+        "Visits",
         "Transactions",
         "Settings"
       ],
-      "greeting": "Hello, Amine",
-      "subtitle": "Here is your agency's activity today.",
-      "addProperty": "Add a property",
+      "greeting": "Dashboard",
+      "subtitle": "Overview of your activity",
+      "addProperty": "Add property",
       "stats": [
         {
-          "label": "Properties in portfolio",
+          "label": "Active properties",
           "value": "128",
-          "hint": "+8 this month"
-        },
-        {
-          "label": "Clients",
-          "value": "246",
           "hint": "+12 this month"
         },
         {
-          "label": "Upcoming viewings",
-          "value": "18",
-          "hint": "This week"
+          "label": "Clients",
+          "value": "84",
+          "hint": "+6 new"
+        },
+        {
+          "label": "Revenue",
+          "value": "4.2 M",
+          "hint": "DZD this month"
         }
       ],
-      "chartTitle": "Transaction activity",
+      "chartTitle": "Monthly activity",
       "chartLegend": [
         "Sales",
         "Rentals"
@@ -86,26 +85,26 @@
         "May",
         "Jun"
       ],
-      "chartSummary": "Demo chart: sales and rentals over six months.",
+      "chartSummary": "Chart showing sales and rentals over six months.",
       "nextVisit": {
-        "title": "Next viewing",
+        "title": "Next visit",
         "time": "14:30",
-        "property": "F3 · Hydra, Algiers",
-        "client": "Sarah Benali"
+        "property": "Villa Hydra",
+        "client": "Mr. Benali"
       },
       "recentTransactions": "Recent transactions",
       "transactions": [
         {
-          "property": "F4 · El Biar",
+          "property": "Downtown apartment",
           "type": "Sale",
-          "amount": "28,500,000 DA",
+          "amount": "24 M DZD",
           "status": "Completed",
           "tone": "done"
         },
         {
-          "property": "Studio · Oran",
+          "property": "El Biar villa",
           "type": "Rental",
-          "amount": "45,000 DA / month",
+          "amount": "180 K DZD",
           "status": "In progress",
           "tone": "progress"
         }
@@ -116,71 +115,71 @@
     "items": [
       {
         "icon": "portfolio",
-        "title": "Your centralised portfolio",
-        "description": "Properties, mandates and availability."
+        "title": "Centralized agency management.",
+        "description": "Properties, clients and operations in one place."
       },
       {
         "icon": "team",
-        "title": "A better-connected team",
-        "description": "Clients and conversations in one place."
+        "title": "A well-organized team.",
+        "description": "Clear roles and smooth day-to-day collaboration."
       },
       {
         "icon": "workspace",
-        "title": "A professional workspace",
-        "description": "Access tailored to your team."
+        "title": "Complete visibility over your activity.",
+        "description": "Track performance and make the right decisions."
       }
     ]
   },
   "features": {
-    "label": "THE FEATURES",
-    "title": "Less scatter. More perspective.",
-    "intro": "From the first contact to the transaction, keep track of every opportunity.",
+    "label": "FEATURES",
+    "title": "Less scattered.\nMore perspective.",
+    "intro": "The essential tools gathered in one space to run your agency with clarity.",
     "items": [
       {
         "icon": "building",
-        "title": "All your properties in one place",
-        "description": "Organise your listings, photos and mandates. Find the right property in seconds."
+        "title": "Property management",
+        "description": "Centralize your properties and keep a clear view of your portfolio."
       },
       {
         "icon": "users",
-        "title": "Client relationships that last",
-        "description": "Centralise contacts and their criteria to suggest genuinely relevant properties."
-      },
-      {
-        "icon": "calendar",
-        "title": "Viewings, well orchestrated",
-        "description": "Schedule appointments and find the useful information before every viewing."
+        "title": "Client management",
+        "description": "Organize your contacts and track every business relationship."
       },
       {
         "icon": "transactions",
-        "title": "Your transactions under control",
-        "description": "Track sales and rentals, from negotiation to closing the file."
+        "title": "Transaction tracking",
+        "description": "Keep visibility over sales, rentals and operations."
       },
       {
-        "icon": "folder",
-        "title": "Better-organised files",
-        "description": "Gather the documents linked to your properties and clients in a dedicated space."
+        "icon": "team",
+        "title": "User management",
+        "description": "Organize your team and assign responsibilities."
       },
       {
         "icon": "chart",
-        "title": "A clear view of your activity",
-        "description": "Visualise your key indicators and support your whole team's priorities."
+        "title": "Dashboards",
+        "description": "Track performance and essential indicators."
+      },
+      {
+        "icon": "calendar",
+        "title": "Simplified communication",
+        "description": "Make follow-ups and collaboration easier."
       }
     ]
   },
-  "algeria": {
-    "label": "BUILT FOR AGENCIES IN ALGERIA",
-    "title": "Your field expertise. Our digital simplicity.",
-    "description": "You know the neighbourhoods, the properties and your clients' expectations. IMMO ONE DZ helps you stay one step ahead in how you organise your work.",
-    "quoteLineOne": "Real estate is a local business.",
-    "quoteLineTwo": "Your management tool should be too.",
+  "showcase": {
+    "label": "A NEW WAY TO MANAGE",
+    "title": "Your field expertise.\nOur digital simplicity.",
+    "description": "Focus on your craft. IMMO ONE DZ supports your daily agency management with tools designed for your business.",
     "points": [
-      "Management adapted to sales and rentals.",
-      "Information shared with your team.",
-      "One platform, from first contact to signature."
+      "Centralize your activity.",
+      "Simplify your operations.",
+      "See your performance clearly."
     ],
-    "cta": "Open my workspace",
-    "imageAlt": "Contemporary Algerian villa surrounded by greenery"
+    "cta": "Discover our solutions",
+    "imageAlt": "Modern luxury villa with contemporary architecture",
+    "overlayTitle": "A space designed for your agency",
+    "overlayNote": "Simple, elegant, effective."
   },
   "how": {
     "label": "HOW IT WORKS",
@@ -189,112 +188,124 @@
       {
         "number": "01",
         "title": "Create your workspace",
-        "description": "Enter your agency details and personalise your workspace."
+        "description": "Set up your agency and prepare your working environment."
       },
       {
         "number": "02",
-        "title": "Bring your business together",
-        "description": "Add your properties, clients and team members."
+        "title": "Customize your activity",
+        "description": "Add your properties, clients and team."
       },
       {
         "number": "03",
-        "title": "Move forward together",
-        "description": "Plan, track and steer your activity from a single dashboard."
+        "title": "Start with confidence",
+        "description": "Manage your business from one centralized space."
       }
     ]
   },
   "pricing": {
-    "label": "AN OFFER FOR EVERY AMBITION",
-    "title": "The workspace that grows your agency.",
-    "intro": "Let's talk about your team, your portfolio and your needs.",
+    "label": "PRICING",
+    "title": "The space that grows your agency.",
+    "intro": "A solution adapted to every stage of your growth.",
+    "note": "Choose a plan then create your account. Your request will be verified and validated by the administrator.",
     "plans": [
       {
-        "name": "Essential",
-        "tagline": "To structure your day-to-day.",
-        "price": "On request",
+        "name": "Starter",
+        "tagline": "For small agencies getting started.",
+        "price": "DZD 4,900",
         "features": [
-          "Property and client management.",
-          "Viewing scheduling.",
-          "Transaction tracking."
+          "5 agents",
+          "500 properties",
+          "Property management",
+          "Client management",
+          "Contact management"
         ],
-        "cta": "Request a quote"
+        "cta": "Create account"
       },
       {
-        "name": "Team",
-        "tagline": "To move at the same pace.",
-        "price": "On request",
+        "name": "Pro",
+        "tagline": "For growing agencies.",
+        "price": "DZD 14,900",
         "features": [
-          "Everything in Essential.",
-          "Collaborative workspace.",
-          "Business steering."
+          "30 agents",
+          "5,000 properties",
+          "Team management",
+          "Performance tracking",
+          "Advanced features"
         ],
-        "cta": "Talk to us"
+        "cta": "Create account"
       },
       {
-        "name": "Network",
-        "tagline": "An organisation tailored to you.",
-        "price": "On request",
+        "name": "Enterprise",
+        "tagline": "For large networks and organizations.",
+        "price": "DZD 39,900",
         "features": [
-          "A scope adapted to your agencies.",
-          "A personalised organisation.",
-          "Support to be defined."
+          "Unlimited agents",
+          "Unlimited properties",
+          "Advanced management",
+          "Multi-agency",
+          "Dedicated support"
         ],
-        "cta": "Discuss my project"
+        "cta": "Create account"
       }
-    ],
-    "note": "Indicative offers · Scope and pricing are confirmed according to your agency's needs."
+    ]
   },
   "faq": {
-    "label": "WE ANSWER YOUR QUESTIONS",
-    "title": "It all starts with clarity.",
-    "description": "A question about your agency? Let's talk about your project.",
+    "label": "IT STARTS WITH CLARITY",
+    "title": "It all starts\nwith clarity.",
+    "description": "Answers to the questions you may have before getting started.",
     "cta": "Contact us",
     "items": [
       {
         "question": "Who is IMMO ONE DZ for?",
-        "answer": "Real-estate agencies in Algeria that want to centralise their properties, clients, viewings and transactions."
+        "answer": "IMMO ONE DZ is built for real estate agencies in Algeria that want to centralize management, organize their team and track activity from one place."
       },
       {
-        "question": "Can I manage both sales and rentals?",
-        "answer": "Yes. The platform brings together the tracking of your properties and your files, for both sales and rentals."
+        "question": "Can I manage multiple collaborators?",
+        "answer": "Yes. The platform lets you organize your team, assign roles and collaborate effectively based on your agency's needs."
       },
       {
-        "question": "How do I choose the right offer for my agency?",
-        "answer": "Contact us to define a scope tailored to your team and your activity."
+        "question": "How does the right plan for my agency work?",
+        "answer": "We offer plans adapted to your agency's size and goals. Contact us to define the most suitable offer."
+      },
+      {
+        "question": "How do I get started with IMMO ONE DZ?",
+        "answer": "Create your workspace, set up your agency, then add your properties and clients. Our team supports you for a smooth start."
       }
     ]
   },
   "cta": {
-    "label": "YOUR NEXT STEP",
-    "title": "Closer to your clients. Further in your projects.",
-    "description": "Make simplicity your new advantage.",
-    "button": "Open my workspace"
+    "label": "READY TO START",
+    "title": "Closer to your clients.\nFurther with your projects.",
+    "description": "Centralize your agency and move forward with a clearer view of your business.",
+    "button": "Create my workspace"
   },
   "footer": {
-    "tagline": "Property management, simply connected.",
-    "platformTitle": "Platform",
+    "tagline": "The real estate management platform built for agencies in Algeria.",
+    "platformTitle": "Discover",
     "platformLinks": {
       "home": "Home",
       "features": "Features",
-      "about": "About"
+      "solutions": "Solutions",
+      "pricing": "Pricing"
     },
-    "agencyTitle": "Your agency",
-    "agencyLinks": {
-      "pricing": "Pricing",
-      "register": "Access the platform",
-      "login": "Sign in"
+    "companyTitle": "About",
+    "companyLinks": {
+      "about": "About us",
+      "contact": "Contact",
+      "faq": "FAQ"
     },
-    "contactTitle": "Let's talk",
-    "contactLink": "Contact",
-    "language": "FR · AR · EN",
-    "languageTitle": "Available in French, English and Arabic",
+    "accountTitle": "Company",
+    "accountLinks": {
+      "login": "Log in",
+      "register": "Create account",
+      "terms": "Terms of use"
+    },
+    "contactTitle": "Contact",
+    "contactLink": "Contact us",
     "country": "Algeria",
     "copyright": "© 2026 IMMO ONE DZ. All rights reserved.",
     "legal": "Legal notice",
-    "privacy": "Privacy",
-    "toConfigure": "Link to configure"
-  },
-  "a11y": {
-    "skipToContent": "Skip to main content"
+    "privacy": "Privacy policy",
+    "toConfigure": "To configure"
   }
 }

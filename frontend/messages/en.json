@@ -121,7 +121,9 @@
       "contact": "Have a question? Email support@immo.dz.",
       "backToLogin": "Back to login",
       "safeClose": "You can safely close this page."
-    }
+    },
+    "planSection": "Selected plan",
+    "planHint": "You can change the plan before submitting your request."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -927,44 +929,46 @@
       "label": "PRICING",
       "title": "The space that grows your agency.",
       "intro": "A solution adapted to every stage of your growth.",
-      "note": "Pricing is adapted to your agency's needs. Contact us for a tailored offer.",
+      "note": "Choose a plan then create your account. Your request will be verified and validated by the administrator.",
       "plans": [
         {
-          "name": "ESSENTIAL",
-          "tagline": "For agencies starting with the essentials.",
-          "price": "Custom",
+          "name": "Starter",
+          "tagline": "For small agencies getting started.",
+          "price": "DZD 4,900",
           "features": [
+            "5 agents",
+            "500 properties",
             "Property management",
             "Client management",
-            "Contact management",
-            "Essential features"
+            "Contact management"
           ],
-          "cta": "Discover the plan"
+          "cta": "Create account"
         },
         {
-          "name": "TEAM",
-          "tagline": "For teams that want to manage and collaborate effectively.",
-          "price": "Custom",
+          "name": "Pro",
+          "tagline": "For growing agencies.",
+          "price": "DZD 14,900",
           "features": [
-            "Property management",
-            "Client management",
+            "30 agents",
+            "5,000 properties",
             "Team management",
             "Performance tracking",
             "Advanced features"
           ],
-          "cta": "Choose this plan"
+          "cta": "Create account"
         },
         {
-          "name": "NETWORK",
-          "tagline": "For growing agencies and multi-agency organizations.",
-          "price": "Custom",
+          "name": "Enterprise",
+          "tagline": "For large networks and organizations.",
+          "price": "DZD 39,900",
           "features": [
+            "Unlimited agents",
+            "Unlimited properties",
             "Advanced management",
-            "Team organization",
-            "Extended features",
+            "Multi-agency",
             "Dedicated support"
           ],
-          "cta": "Learn more"
+          "cta": "Create account"
         }
       ]
     },

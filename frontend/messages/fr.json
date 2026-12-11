@@ -123,7 +123,9 @@
       "contact": "Une question ? Écrivez-nous à support@immo.dz.",
       "backToLogin": "Retour à la connexion",
       "safeClose": "Vous pouvez fermer cette page en toute sécurité."
-    }
+    },
+    "planSection": "Offre choisie",
+    "planHint": "Vous pouvez changer d'offre avant d'envoyer votre demande."
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -1009,44 +1011,46 @@
       "label": "TARIFS",
       "title": "L'espace qui fait grandir votre agence.",
       "intro": "Une solution adaptée à chaque étape de votre développement.",
-      "note": "Les tarifs sont adaptés aux besoins de votre agence. Contactez-nous pour une offre personnalisée.",
+      "note": "Choisissez une offre puis créez votre compte. Votre demande sera vérifiée et validée par l'administrateur.",
       "plans": [
         {
-          "name": "ESSENTIEL",
-          "tagline": "Pour les agences qui démarrent avec les outils essentiels.",
-          "price": "Sur mesure",
+          "name": "Starter",
+          "tagline": "Pour les petites agences qui démarrent.",
+          "price": "DZD 4,900",
           "features": [
+            "5 agents",
+            "500 biens",
             "Gestion des biens",
             "Gestion des clients",
-            "Gestion des contacts",
-            "Fonctionnalités essentielles"
+            "Gestion des contacts"
           ],
-          "cta": "Découvrir l'offre"
+          "cta": "Créer un compte"
         },
         {
-          "name": "ÉQUIPE",
-          "tagline": "Pour les équipes qui veulent piloter et collaborer efficacement.",
-          "price": "Sur mesure",
+          "name": "Pro",
+          "tagline": "Pour les agences en croissance.",
+          "price": "DZD 14,900",
           "features": [
-            "Gestion des biens",
-            "Gestion des clients",
+            "30 agents",
+            "5 000 biens",
             "Gestion d'équipe",
             "Suivi des performances",
             "Fonctionnalités avancées"
           ],
-          "cta": "Choisir cette offre"
+          "cta": "Créer un compte"
         },
         {
-          "name": "RÉSEAU",
-          "tagline": "Pour les agences en croissance et les organisations multi-agences.",
-          "price": "Sur mesure",
+          "name": "Enterprise",
+          "tagline": "Pour les grands réseaux et organisations.",
+          "price": "DZD 39,900",
           "features": [
+            "Agents illimités",
+            "Biens illimités",
             "Gestion avancée",
-            "Organisation d'équipe",
-            "Fonctionnalités étendues",
+            "Multi-agences",
             "Accompagnement dédié"
           ],
-          "cta": "En savoir plus"
+          "cta": "Créer un compte"
         }
       ]
     },

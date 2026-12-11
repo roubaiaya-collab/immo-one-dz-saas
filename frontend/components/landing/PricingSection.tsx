@@ -9,7 +9,6 @@ import { SectionLabel } from './SectionLabel';
 export async function PricingSection() {
   const t = await getTranslations('landing.pricing');
   const plans = t.raw('plans') as PlanItem[];
-  const ctaHrefs = [landingLinks.contact, landingLinks.register, landingLinks.contact];
 
   return (
     <section id="tarifs" className="relative overflow-hidden bg-surface py-16 sm:py-20 lg:py-28">
@@ -62,7 +61,7 @@ export async function PricingSection() {
 
                 <div className="mt-8">
                   <CtaLink
-                    href={ctaHrefs[index] ?? landingLinks.contact}
+                    href={`${landingLinks.register}?plan=${encodeURIComponent(plan.name)}`}
                     variant={highlighted ? 'light' : 'outline'}
                     size="md"
                     className="w-full"

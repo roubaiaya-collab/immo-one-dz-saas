@@ -12,12 +12,8 @@
  */
 export const landingLinks = {
   login: '/login',
-  /**
-   * Agency self-registration was removed: the platform is now operated by a
-   * super administrator who creates/validates agencies. Both CTAs therefore
-   * point to the sign-in screen.
-   */
-  register: '/login',
+  /** Agency registration request: submitted as pending and validated by the super admin. */
+  register: '/register',
   /**
    * The landing page has no contact form by design. Until the real contact
    * destination is supplied, the contact CTAs scroll to the final CTA block
