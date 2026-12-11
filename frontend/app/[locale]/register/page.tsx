@@ -12,9 +12,9 @@ import LangSwitcher from '@/components/layout/LangSwitcher';
 import { LandingIcon } from '@/components/landing/LandingIcon';
 
 const PLAN_OPTIONS = [
-  { name: 'Starter', price: 'DZD 4,900', limits: { fr: '5 agents · 500 biens', en: '5 agents · 500 properties', ar: '5 وكلاء · 500 عقار' } },
-  { name: 'Pro', price: 'DZD 14,900', limits: { fr: '30 agents · 5 000 biens', en: '30 agents · 5,000 properties', ar: '30 وكيل · 5,000 عقار' } },
-  { name: 'Enterprise', price: 'DZD 39,900', limits: { fr: 'Agents illimités · Biens illimités', en: 'Unlimited agents · Unlimited properties', ar: 'وكلاء غير محدودين · عقارات غير محدودة' } },
+  { name: 'Starter', price: '4 900 DZD', period: { fr: '/mois', en: '/month', ar: '/شهر' }, limits: { fr: '5 agents · 500 biens', en: '5 agents · 500 properties', ar: '5 وكلاء · 500 عقار' } },
+  { name: 'Pro', price: '14 900 DZD', period: { fr: '/mois', en: '/month', ar: '/شهر' }, limits: { fr: '30 agents · 5 000 biens', en: '30 agents · 5,000 properties', ar: '30 وكيل · 5,000 عقار' } },
+  { name: 'Enterprise', price: '39 900 DZD', period: { fr: '/mois', en: '/month', ar: '/شهر' }, limits: { fr: 'Agents illimités · Biens illimités', en: 'Unlimited agents · Unlimited properties', ar: 'وكلاء غير محدودين · عقارات غير محدودة' } },
 ] as const;
 
 type PlanName = (typeof PLAN_OPTIONS)[number]['name'];
@@ -97,177 +97,203 @@ function RegisterPageContent() {
     }
   }
 
-  const inputBase = 'mt-2 w-full rounded-xl border bg-white/90 px-4 py-3 text-sm text-brand outline-none transition placeholder:text-muted/50 focus:border-accent focus:ring-2 focus:ring-accent/20';
-  const labelBase = 'block text-sm font-medium text-brand';
+  const input =
+    'mt-2 min-h-11 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-brand outline-none transition placeholder:text-muted/45 focus:border-accent focus:ring-2 focus:ring-accent/15';
+  const label = 'block text-sm font-medium text-brand';
 
   return (
-    <main className="min-h-screen bg-brand px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-6 flex items-center justify-between gap-4">
+    <main className="min-h-screen bg-surface">
+      <header className="border-b border-line/80 bg-surface/90 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <Link href="/" className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
-            <Image src={landingAssets.logo} alt={t('landing.meta.title')} width={44} height={44} className="h-11 w-11 object-contain" />
-            <span className="text-base font-semibold tracking-wide text-white">IMMO ONE <span className="text-accent">DZ</span></span>
+            <Image src={landingAssets.logo} alt={t('landing.meta.title')} width={44} height={44} className="h-10 w-10 object-contain sm:h-11 sm:w-11" priority />
+            <div className="leading-none">
+              <p className="text-[1.05rem] font-semibold tracking-[0.01em] text-brand">
+                IMMO ONE <span className="text-accent-ink">DZ</span>
+              </p>
+              <p className="mt-1 text-[0.62rem] font-medium uppercase tracking-[0.18em] text-muted">{t('auth.brandTagline')}</p>
+            </div>
           </Link>
-          <LangSwitcher />
+          <div className="flex items-center gap-3">
+            <Link href="/login" className="hidden text-sm font-medium text-muted transition hover:text-brand sm:inline-flex">
+              {t('register.loginLink')}
+            </Link>
+            <LangSwitcher />
+          </div>
         </div>
+      </header>
 
-        <div className="grid overflow-hidden rounded-[2rem] border border-white/10 bg-surface shadow-2xl shadow-black/20 lg:grid-cols-[0.95fr_1.05fr]">
-          <div className="relative hidden min-h-[720px] flex-col justify-between overflow-hidden bg-brand p-10 text-white lg:flex">
-            <Image src={landingAssets.villa} alt="" fill priority className="object-cover object-center opacity-45" sizes="45vw" />
-            <div className="absolute inset-0 bg-gradient-to-br from-brand-ink/92 via-brand/84 to-brand-soft/70" />
-            <div className="absolute inset-0 landing-hero-grid opacity-50" />
-            <div className="relative">
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-accent-light">{t('register.title')}</p>
-              <h1 className="mt-5 max-w-md text-4xl font-semibold leading-[1.12] tracking-[-0.03em]">{t('register.subtitle')}</h1>
-              <div className="mt-10 space-y-4">
-                {PLAN_OPTIONS.map((p) => (
-                  <div key={p.name} className={`rounded-2xl border px-5 py-4 ${form.plan === p.name ? 'border-accent/60 bg-white/12' : 'border-white/12 bg-white/5'}`}>
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold text-white">{p.name}</p>
-                        <p className="mt-1 text-xs text-white/70">{p.limits[locale] ?? p.limits.en}</p>
+      <div className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:py-12">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
+          <aside className="rounded-[1.75rem] border border-brand/10 bg-brand px-6 py-8 text-white shadow-[0_24px_60px_-24px_rgba(20,43,82,0.45)] sm:px-8 sm:py-10">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-accent-light">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+              IMMO ONE DZ
+            </p>
+            <h1 className="mt-5 text-3xl font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[2.2rem]">
+              {t('register.title')}
+            </h1>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/74 sm:text-base">
+              {t('register.subtitle')}
+            </p>
+
+            <div className="mt-8 space-y-3">
+              <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-white/55">{t('register.planSection')}</p>
+              {PLAN_OPTIONS.map((p) => {
+                const selected = form.plan === p.name;
+                return (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => set('plan', p.name)}
+                    className={`w-full rounded-2xl border px-4 py-4 text-left transition ${
+                      selected
+                        ? 'border-accent/60 bg-white/12 shadow-[inset_0_0_0_1px_rgba(212,176,106,0.18)]'
+                        : 'border-white/10 bg-white/[0.04] hover:border-white/20 hover:bg-white/[0.07]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-white">{p.name}</span>
+                          {selected ? <span className="grid h-5 w-5 place-items-center rounded-full bg-accent text-brand"><LandingIcon name="check" size={12} /></span> : null}
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-white/68">{p.limits[locale] ?? p.limits.en}</p>
                       </div>
-                      <p className="text-sm font-semibold text-accent-light">{p.price}</p>
+                      <div className="shrink-0 text-right">
+                        <p className="text-sm font-semibold text-white">{p.price}</p>
+                        <p className="text-[0.68rem] text-white/55">{p.period[locale] ?? p.period.en}</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent/18 text-accent-light">
+                  <LandingIcon name="check" size={15} />
+                </span>
+                <p className="text-sm leading-relaxed text-white/78">{t('register.pendingNote')}</p>
               </div>
             </div>
-            <div className="relative rounded-2xl border border-white/12 bg-white/8 p-5 text-sm text-white/80">
-              <p className="font-medium text-white">{t('register.pendingNote')}</p>
-            </div>
-          </div>
+          </aside>
 
-          <div className="p-6 sm:p-8 lg:p-10">
+          <section className="rounded-[1.75rem] border border-line bg-white p-6 shadow-[0_18px_50px_-28px_rgba(20,43,82,0.22)] sm:p-8 lg:p-10">
             {done ? (
-              <div className="mx-auto max-w-xl py-6">
-                <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft px-4 py-2 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-accent-ink">
-                  <LandingIcon name="check" size={16} />
-                  {t('register.pending.eyebrow')}
+              <div className="mx-auto max-w-xl py-4 sm:py-8">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
+                  <LandingIcon name="check" size={22} />
                 </div>
-                <h2 className="mt-6 text-3xl font-semibold tracking-[-0.03em] text-brand">{t('register.pending.heading')}</h2>
+                <p className="mt-5 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-accent-ink">{t('register.pending.eyebrow')}</p>
+                <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-brand">{t('register.pending.heading')}</h2>
                 <p className="mt-4 text-base leading-relaxed text-muted">{t('register.pending.body')}</p>
-                <div className="mt-6 rounded-2xl border border-line bg-surface-card p-5">
+
+                <div className="mt-8 rounded-2xl border border-line bg-surface/60 p-5 sm:p-6">
                   <p className="text-sm font-semibold text-brand">{t('register.pending.whatNext')}</p>
-                  <ul className="mt-4 space-y-3 text-sm text-muted">
-                    {[t('register.pending.step1'), t('register.pending.step2'), t('register.pending.step3')].map((step) => (
-                      <li key={step} className="flex items-start gap-3">
-                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-ink">
-                          <LandingIcon name="check" size={12} />
+                  <ol className="mt-4 space-y-4">
+                    {[t('register.pending.step1'), t('register.pending.step2'), t('register.pending.step3')].map((step, index) => (
+                      <li key={step} className="flex items-start gap-3 text-sm leading-relaxed text-muted">
+                        <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-[0.68rem] font-bold text-white">
+                          {index + 1}
                         </span>
                         <span>{step}</span>
                       </li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
+
                 <p className="mt-5 text-sm text-muted">{t('register.pending.delay')}</p>
-                <p className="mt-2 text-sm text-muted">{t('register.pending.contact')}</p>
+
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Link href="/login" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-soft">
+                  <Link href="/login" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                     {t('register.pending.backToLogin')}
                   </Link>
-                  <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-6 py-3 text-sm font-semibold text-brand transition hover:bg-surface-card">
+                  <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-6 py-3 text-sm font-semibold text-brand transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                     {t('nav.backToHome')}
                   </Link>
                 </div>
-                <p className="mt-6 text-xs text-muted">{t('register.pending.safeClose')}</p>
               </div>
             ) : (
               <>
-                <div className="max-w-xl">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">IMMO ONE DZ</p>
-                  <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-brand">{t('register.title')}</h2>
-                  <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{t('register.subtitle')}</p>
+                <div className="max-w-2xl">
+                  <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-accent-ink">{t('register.planSection')}</p>
+                  <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-brand sm:text-3xl">{t('register.adminSection')}</h2>
+                  <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{t('register.planHint')}</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="mt-8 space-y-7">
+                <form onSubmit={handleSubmit} className="mt-8 space-y-8" noValidate>
                   <div>
-                    <p className="text-sm font-semibold text-brand">{t('register.agencySection')}</p>
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                      <label className={labelBase}>
+                    <div className="flex items-center gap-3">
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-soft text-[0.72rem] font-bold text-accent-ink">1</span>
+                      <div>
+                        <p className="text-sm font-semibold text-brand">{t('register.agencySection')}</p>
+                        <p className="text-xs text-muted">{t('register.agencyEmailHint')}</p>
+                      </div>
+                    </div>
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                      <label className={label}>
                         {t('register.agencyName')}
-                        <input className={`${inputBase} ${fieldErrors.agencyName ? 'border-danger/40' : 'border-line'}`} value={form.agencyName} onChange={(e) => set('agencyName', e.target.value)} />
-                        {fieldErrors.agencyName ? <span className="mt-1 block text-xs text-danger">{fieldErrors.agencyName}</span> : null}
+                        <input className={`${input} ${fieldErrors.agencyName ? 'border-danger/40' : 'border-line'}`} value={form.agencyName} onChange={(e) => set('agencyName', e.target.value)} placeholder="Atlas Immobilier" />
+                        {fieldErrors.agencyName ? <span className="mt-1.5 block text-xs text-danger">{fieldErrors.agencyName}</span> : null}
                       </label>
-                      <label className={labelBase}>
+                      <label className={label}>
                         {t('register.city')}
-                        <input className={`${inputBase} ${fieldErrors.city ? 'border-danger/40' : 'border-line'}`} value={form.city} onChange={(e) => set('city', e.target.value)} />
-                        {fieldErrors.city ? <span className="mt-1 block text-xs text-danger">{fieldErrors.city}</span> : null}
+                        <input className={`${input} ${fieldErrors.city ? 'border-danger/40' : 'border-line'}`} value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="Alger" />
+                        {fieldErrors.city ? <span className="mt-1.5 block text-xs text-danger">{fieldErrors.city}</span> : null}
                       </label>
-                      <label className={labelBase}>
+                      <label className={label}>
                         {t('register.agencyEmail')}
-                        <input type="email" className={`${inputBase} ${fieldErrors.agencyEmail ? 'border-danger/40' : 'border-line'}`} value={form.agencyEmail} onChange={(e) => set('agencyEmail', e.target.value)} placeholder="agence@exemple.dz" />
-                        <span className="mt-1 block text-xs text-muted">{t('register.agencyEmailHint')}</span>
-                        {fieldErrors.agencyEmail ? <span className="mt-1 block text-xs text-danger">{fieldErrors.agencyEmail}</span> : null}
+                        <input type="email" className={`${input} ${fieldErrors.agencyEmail ? 'border-danger/40' : 'border-line'}`} value={form.agencyEmail} onChange={(e) => set('agencyEmail', e.target.value)} placeholder="agence@exemple.dz" autoComplete="email" />
+                        {fieldErrors.agencyEmail ? <span className="mt-1.5 block text-xs text-danger">{fieldErrors.agencyEmail}</span> : null}
                       </label>
-                      <label className={labelBase}>
+                      <label className={label}>
                         {t('register.phone')}
-                        <input className={`${inputBase} ${fieldErrors.phone ? 'border-danger/40' : 'border-line'}`} value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="0550 00 00 00" />
-                        {fieldErrors.phone ? <span className="mt-1 block text-xs text-danger">{fieldErrors.phone}</span> : null}
+                        <input className={`${input} ${fieldErrors.phone ? 'border-danger/40' : 'border-line'}`} value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="0550 00 00 00" autoComplete="tel" />
+                        {fieldErrors.phone ? <span className="mt-1.5 block text-xs text-danger">{fieldErrors.phone}</span> : null}
                       </label>
-                      <label className={`${labelBase} sm:col-span-2`}>
+                      <label className={`${label} sm:col-span-2`}>
                         {t('register.address')}
-                        <input className={`${inputBase} border-line`} value={form.address} onChange={(e) => set('address', e.target.value)} />
+                        <input className={`${input} border-line`} value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="Rue, commune, wilaya" autoComplete="street-address" />
                       </label>
                     </div>
                   </div>
 
-                  <div>
-                    <p className="text-sm font-semibold text-brand">{t('register.adminSection')}</p>
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                      <label className={labelBase}>
+                  <div className="border-t border-line pt-8">
+                    <div className="flex items-center gap-3">
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-soft text-[0.72rem] font-bold text-accent-ink">2</span>
+                      <div>
+                        <p className="text-sm font-semibold text-brand">{t('register.adminSection')}</p>
+                        <p className="text-xs text-muted">{t('register.adminEmailHint')}</p>
+                      </div>
+                    </div>
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                      <label className={label}>
                         {t('register.adminName')}
-                        <input className={`${inputBase} ${fieldErrors.adminName ? 'border-danger/40' : 'border-line'}`} value={form.adminName} onChange={(e) => set('adminName', e.target.value)} />
-                        {fieldErrors.adminName ? <span className="mt-1 block text-xs text-danger">{fieldErrors.adminName}</span> : null}
+                        <input className={`${input} ${fieldErrors.adminName ? 'border-danger/40' : 'border-line'}`} value={form.adminName} onChange={(e) => set('adminName', e.target.value)} placeholder="Nom Prénom" autoComplete="name" />
+                        {fieldErrors.adminName ? <span className="mt-1.5 block text-xs text-danger">{fieldErrors.adminName}</span> : null}
                       </label>
-                      <label className={labelBase}>
+                      <label className={label}>
                         {t('register.adminEmail')}
-                        <input type="email" className={`${inputBase} ${fieldErrors.adminEmail ? 'border-danger/40' : 'border-line'}`} value={form.adminEmail} onChange={(e) => set('adminEmail', e.target.value)} placeholder="admin@agence.dz" />
-                        <span className="mt-1 block text-xs text-muted">{t('register.adminEmailHint')}</span>
-                        {fieldErrors.adminEmail ? <span className="mt-1 block text-xs text-danger">{fieldErrors.adminEmail}</span> : null}
+                        <input type="email" className={`${input} ${fieldErrors.adminEmail ? 'border-danger/40' : 'border-line'}`} value={form.adminEmail} onChange={(e) => set('adminEmail', e.target.value)} placeholder="admin@agence.dz" autoComplete="username" />
+                        {fieldErrors.adminEmail ? <span className="mt-1.5 block text-xs text-danger">{fieldErrors.adminEmail}</span> : null}
                       </label>
-                      <label className={labelBase}>
+                      <label className={label}>
                         {t('register.password')}
-                        <input type="password" className={`${inputBase} ${fieldErrors.password ? 'border-danger/40' : 'border-line'}`} value={form.password} onChange={(e) => set('password', e.target.value)} />
-                        <span className="mt-1 block text-xs text-muted">{t('register.passwordHint')}</span>
+                        <input type="password" className={`${input} ${fieldErrors.password ? 'border-danger/40' : 'border-line'}`} value={form.password} onChange={(e) => set('password', e.target.value)} autoComplete="new-password" />
+                        <span className="mt-1.5 block text-xs text-muted">{t('register.passwordHint')}</span>
                         {fieldErrors.password ? <span className="mt-1 block text-xs text-danger">{fieldErrors.password}</span> : null}
                       </label>
-                      <label className={labelBase}>
+                      <label className={label}>
                         {t('register.confirmPassword')}
-                        <input type="password" className={`${inputBase} ${fieldErrors.confirmPassword ? 'border-danger/40' : 'border-line'}`} value={form.confirmPassword} onChange={(e) => set('confirmPassword', e.target.value)} />
-                        {fieldErrors.confirmPassword ? <span className="mt-1 block text-xs text-danger">{fieldErrors.confirmPassword}</span> : null}
+                        <input type="password" className={`${input} ${fieldErrors.confirmPassword ? 'border-danger/40' : 'border-line'}`} value={form.confirmPassword} onChange={(e) => set('confirmPassword', e.target.value)} autoComplete="new-password" />
+                        {fieldErrors.confirmPassword ? <span className="mt-1.5 block text-xs text-danger">{fieldErrors.confirmPassword}</span> : null}
                       </label>
                     </div>
                   </div>
 
-                  <div>
-                    <p className="text-sm font-semibold text-brand">{t('register.planSection')}</p>
-                    <p className="mt-1 text-xs text-muted">{t('register.planHint')}</p>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                      {PLAN_OPTIONS.map((p) => {
-                        const selected = form.plan === p.name;
-                        return (
-                          <button
-                            key={p.name}
-                            type="button"
-                            onClick={() => set('plan', p.name)}
-                            className={`rounded-2xl border p-4 text-left transition ${selected ? 'border-accent bg-accent-soft/40 shadow-sm' : 'border-line bg-white hover:border-accent/40'}`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="text-sm font-semibold text-brand">{p.name}</span>
-                              <span className={`mt-0.5 grid h-5 w-5 place-items-center rounded-full border ${selected ? 'border-accent bg-accent text-brand' : 'border-line bg-white'}`}>
-                                {selected ? <LandingIcon name="check" size={12} /> : null}
-                              </span>
-                            </div>
-                            <p className="mt-2 text-sm font-medium text-brand">{p.price}</p>
-                            <p className="mt-1 text-xs leading-relaxed text-muted">{p.limits[locale] ?? p.limits.en}</p>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {error ? <p className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">{error}</p> : null}
+                  {error ? <p className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger" role="alert">{error}</p> : null}
 
                   <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm text-muted">
@@ -279,17 +305,15 @@ function RegisterPageContent() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-7 py-3 text-sm font-semibold text-white transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-70"
+                      className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-7 py-3 text-sm font-semibold text-white transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {loading ? t('register.submitting') : t('register.submit')}
                     </button>
                   </div>
-
-                  <p className="text-xs leading-relaxed text-muted">{t('register.pendingNote')}</p>
                 </form>
               </>
             )}
-          </div>
+          </section>
         </div>
       </div>
     </main>
@@ -298,7 +322,7 @@ function RegisterPageContent() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<main className="min-h-screen bg-brand" />}>
+    <Suspense fallback={<main className="min-h-screen bg-surface" />}>
       <RegisterPageContent />
     </Suspense>
   );
