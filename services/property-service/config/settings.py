@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-r+8^i+ad^aolw89^qn#1l3nz06)utdc50+#g%xnx-ubq(e@sur
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 
 # Application definition
@@ -159,3 +159,16 @@ MEDIA_ROOT = BASE_DIR / "media"
 MAX_PHOTO_SIZE = 5 * 1024 * 1024 # 5 Mo
 MAX_PHOTOS_PER_PROPERTY = 10
 
+
+# Nom et adresse du service, utilisés pour l'inscription dans Consul.
+SERVICE_NAME = os.environ.get("SERVICE_NAME", "property-service")
+SERVICE_ADDRESS = os.environ.get("SERVICE_ADDRESS", "127.0.0.1")
+SERVICE_PORT = int(os.environ.get("SERVICE_PORT", "8001"))
+CONSUL_URL = os.environ.get("CONSUL_URL", "http://127.0.0.1:8500")
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "IMMO ONE DZ - property-service",
+    "DESCRIPTION": "Biens immobiliers, photos et événements RabbitMQ.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}

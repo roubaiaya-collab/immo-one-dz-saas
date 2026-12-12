@@ -18,10 +18,12 @@ from django.contrib import admin
 from django.urls import include, path
 from django.conf import settings
 from django.conf.urls.static import static
+from config.health import health
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/v1/", include("properties.urls")),
+    path("health", health, name="health"),
 ]
 
 # Développement uniquement : sur les serveurs, les photos seront servies autrement.

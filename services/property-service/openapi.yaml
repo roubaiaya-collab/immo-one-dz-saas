@@ -1,0 +1,409 @@
+openapi: 3.0.3
+info:
+  title: IMMO ONE DZ - property-service
+  version: 1.0.0
+  description: Biens immobiliers, photos et événements RabbitMQ.
+paths:
+  /api/v1/properties/:
+    get:
+      operationId: root_list
+      description: Biens de l'agence de l'utilisateur connecté (jamais d'une autre
+        agence).
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Property'
+          description: ''
+    post:
+      operationId: root_create
+      description: Biens de l'agence de l'utilisateur connecté (jamais d'une autre
+        agence).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Property'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Property'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Property'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+          description: ''
+  /api/v1/properties/{id}/:
+    get:
+      operationId: root_retrieve
+      description: Biens de l'agence de l'utilisateur connecté (jamais d'une autre
+        agence).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this property.
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+          description: ''
+    patch:
+      operationId: root_partial_update
+      description: Biens de l'agence de l'utilisateur connecté (jamais d'une autre
+        agence).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this property.
+        required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProperty'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProperty'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProperty'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+          description: ''
+  /api/v1/properties/{id}/archive/:
+    post:
+      operationId: archive_create
+      description: Biens de l'agence de l'utilisateur connecté (jamais d'une autre
+        agence).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this property.
+        required: true
+      tags:
+      - archive
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Property'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Property'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Property'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+          description: ''
+  /api/v1/properties/{property_id}/photos/:
+    get:
+      operationId: photos_list
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - photos
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PropertyMedia'
+          description: ''
+    post:
+      operationId: photos_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - photos
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PropertyMedia'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PropertyMedia'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyMedia'
+          description: ''
+  /api/v1/properties/{property_id}/photos/{id}/:
+    delete:
+      operationId: photos_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - photos
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    PatchedProperty:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        agency_id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 50
+        property_type:
+          $ref: '#/components/schemas/PropertyTypeEnum'
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        address:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          maxLength: 100
+        zone:
+          type: string
+          maxLength: 100
+        surface:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        rooms:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        bedrooms:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        owner_id:
+          type: string
+          format: uuid
+          nullable: true
+        agent_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        photo_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    Property:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        agency_id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 50
+        property_type:
+          $ref: '#/components/schemas/PropertyTypeEnum'
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        address:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          maxLength: 100
+        zone:
+          type: string
+          maxLength: 100
+        surface:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        rooms:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        bedrooms:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        owner_id:
+          type: string
+          format: uuid
+          nullable: true
+        agent_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        photo_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address
+      - agency_id
+      - agent_id
+      - city
+      - created_at
+      - id
+      - photo_count
+      - price
+      - property_type
+      - reference
+      - transaction_type
+      - updated_at
+    PropertyMedia:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        file:
+          type: string
+          format: uri
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - file
+      - id
+    PropertyTypeEnum:
+      enum:
+      - apartment
+      - villa
+      - house
+      - land
+      - commercial
+      - office
+      type: string
+      description: |-
+        * `apartment` - Appartement
+        * `villa` - Villa
+        * `house` - Maison
+        * `land` - Terrain
+        * `commercial` - Local commercial
+        * `office` - Bureau
+    StatusEnum:
+      enum:
+      - available
+      - reserved
+      - negotiating
+      - sold
+      - rented
+      - archived
+      type: string
+      description: |-
+        * `available` - Disponible
+        * `reserved` - Réservé
+        * `negotiating` - En négociation
+        * `sold` - Vendu
+        * `rented` - Loué
+        * `archived` - Archivé
+    TransactionTypeEnum:
+      enum:
+      - sale
+      - rent
+      type: string
+      description: |-
+        * `sale` - Vente
+        * `rent` - Location

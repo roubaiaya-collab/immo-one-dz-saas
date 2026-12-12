@@ -17,6 +17,8 @@ from .events import publish_event
 from .plans import IdentityUnavailable, get_max_properties
 from .models import PropertyMedia
 
+from django.core.management import call_command
+from django.core.management.base import CommandError
 
 pytestmark = pytest.mark.django_db
 
@@ -310,4 +312,35 @@ def test_photos_of_other_agency_are_hidden():
 def test_photos_require_a_token():
     assert APIClient().get(photos_url(uuid.uuid4())).status_code == 401
 
+
+def test_health_is_public_and_reports_ok():
+    resp = APIClient().get("/health")
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "ok"
+    assert resp.json()["service"] == "property-service"
+
+
+def test_health_returns_503_when_database_is_down():
+    with mock.patch("config.health.connection") as connection:
+        connection.cursor.side_effect = Exception("base indisponible")
+        resp = APIClient().get("/health")
+    assert resp.status_code == 503
+    assert resp.json()["status"] == "error"
+
+
+def test_consul_register_sends_the_health_check(settings):
+    settings.SERVICE_ADDRESS = "10.0.0.6"
+    settings.SERVICE_PORT = 8001
+    with mock.patch("properties.management.commands.consul_register.requests.put") as put:
+        call_command("consul_register")
+    assert put.call_args.args[0].endswith("/v1/agent/service/register")
+    payload = put.call_args.kwargs["json"]
+    assert payload["Name"] == "property-service"
+    assert payload["Check"]["HTTP"] == "http://10.0.0.6:8001/health"
+
+
+def test_consul_down_gives_a_clear_error(settings):
+    settings.CONSUL_URL = "http://127.0.0.1:1"  # personne n'écoute
+    with pytest.raises(CommandError):
+        call_command("consul_register")
 
