@@ -71,3 +71,62 @@ class User(AbstractUser):
     def __str__(self):
         return f"{self.username} ({self.role})"
 
+
+class Plan(models.Model):
+    """Forfait d'abonnement (Starter, Pro, Enterprise)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    code = models.SlugField(max_length=30, unique=True)
+    name = models.CharField(max_length=60)
+    price = models.DecimalField(max_digits=10, decimal_places=2)  # en DZD par mois
+    max_agents = models.PositiveIntegerField()
+    max_properties = models.PositiveIntegerField()
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Subscription(models.Model):
+    """Abonnement d'une agence : son forfait actuel et sa date de fin."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    agency = models.OneToOneField(
+        Agency, on_delete=models.CASCADE, related_name="subscription"
+    )
+    plan = models.ForeignKey(
+        Plan, on_delete=models.PROTECT, related_name="subscriptions"
+    )
+    started_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+
+    def __str__(self):
+        return f"{self.agency} - {self.plan}"
+
+
+class Payment(models.Model):
+    """Tentative de paiement (simulé) d'un forfait."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "En attente"
+        PAID = "paid", "Payé"
+        FAILED = "failed", "Échoué"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    agency = models.ForeignKey(Agency, on_delete=models.CASCADE, related_name="payments")
+    plan = models.ForeignKey(Plan, on_delete=models.PROTECT, related_name="payments")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    provider = models.CharField(max_length=30, default="simulated")
+    invoice_number = models.CharField(max_length=30, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.agency} - {self.plan} ({self.status})"
+

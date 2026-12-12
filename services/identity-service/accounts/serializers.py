@@ -4,7 +4,7 @@ from django.db import transaction
 from rest_framework import exceptions, serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from .models import Agency, User
+from .models import Agency, User, Payment, Plan
 
 
 class LoginSerializer(TokenObtainPairSerializer):
@@ -147,4 +147,37 @@ class EmployeeCreateSerializer(serializers.ModelSerializer):
         agency = self.context["request"].user.agency
         return User.objects.create_user(agency=agency, **validated_data)
 
+
+class PlanSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Plan
+        fields = ["id", "code", "name", "price", "max_agents", "max_properties"]
+        read_only_fields = fields
+
+
+class PaymentSerializer(serializers.ModelSerializer):
+    plan = serializers.SlugRelatedField(slug_field="code", read_only=True)
+    plan_name = serializers.CharField(source="plan.name", read_only=True)
+
+    class Meta:
+        model = Payment
+        fields = [
+            "id", "plan", "plan_name", "amount", "status", "provider",
+            "invoice_number", "created_at", "paid_at",
+        ]
+        read_only_fields = fields
+
+
+class PaymentCreateSerializer(serializers.Serializer):
+    """Choix d'un forfait par son code (starter, pro, enterprise)."""
+
+    plan = serializers.SlugRelatedField(
+        slug_field="code", queryset=Plan.objects.filter(is_active=True)
+    )
+
+
+class SimulatePaymentSerializer(serializers.Serializer):
+    """Résultat choisi sur la page de paiement fictive."""
+
+    result = serializers.ChoiceField(choices=["success", "failure"])
 
