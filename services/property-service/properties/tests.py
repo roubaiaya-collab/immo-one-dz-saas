@@ -3,14 +3,19 @@ import uuid
 import json
 import jwt
 import pytest
+import io
 
 from types import SimpleNamespace
 from unittest import mock
+from PIL import Image
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.conf import settings
 from rest_framework.test import APIClient
+
 from .events import publish_event
 from .plans import IdentityUnavailable, get_max_properties
+from .models import PropertyMedia
 
 
 pytestmark = pytest.mark.django_db
@@ -213,4 +218,96 @@ def test_unreachable_identity_raises_a_clear_error(settings):
     with pytest.raises(IdentityUnavailable):
         get_max_properties(request)
 
-    
+
+
+@pytest.fixture(autouse=True)
+def media_root(settings, tmp_path):
+    """Les photos des tests vont dans un dossier temporaire."""
+    settings.MEDIA_ROOT = tmp_path
+
+
+def make_image(name="photo.png", fmt="PNG", content_type="image/png"):
+    buffer = io.BytesIO()
+    Image.new("RGB", (20, 20), "red").save(buffer, fmt)
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type=content_type)
+
+
+def photos_url(property_id):
+    return f"{URL}{property_id}/photos/"
+
+
+def create_property(client, reference="A-1"):
+    return client.post(URL, body(reference=reference), format="json").json()
+
+
+def upload(client, property_id, image=None):
+    return client.post(
+        photos_url(property_id), {"file": image or make_image()}, format="multipart"
+    )
+
+
+def test_upload_photo_renames_file_and_counts_it():
+    client = make_client(AGENCY_A)
+    prop = create_property(client)
+    assert prop["photo_count"] == 0
+    resp = upload(client, prop["id"])
+    assert resp.status_code == 201
+    assert resp.json()["file"].endswith(".png")
+    assert "photo.png" not in resp.json()["file"]
+    assert client.get(f"{URL}{prop['id']}/").json()["photo_count"] == 1
+    assert len(client.get(photos_url(prop["id"])).json()) == 1
+
+
+def test_fake_image_is_rejected():
+    client = make_client(AGENCY_A)
+    prop = create_property(client)
+    fake = SimpleUploadedFile("evil.png", b"ceci n'est pas une image", content_type="image/png")
+    assert upload(client, prop["id"], fake).status_code == 400
+
+
+def test_unsupported_format_is_rejected():
+    client = make_client(AGENCY_A)
+    prop = create_property(client)
+    gif = make_image("a.gif", "GIF", "image/gif")
+    assert upload(client, prop["id"], gif).status_code == 400
+
+
+def test_too_big_photo_is_rejected(settings):
+    settings.MAX_PHOTO_SIZE = 10
+    client = make_client(AGENCY_A)
+    prop = create_property(client)
+    assert upload(client, prop["id"]).status_code == 400
+
+
+def test_photo_limit_per_property(settings):
+    settings.MAX_PHOTOS_PER_PROPERTY = 1
+    client = make_client(AGENCY_A)
+    prop = create_property(client)
+    assert upload(client, prop["id"]).status_code == 201
+    assert upload(client, prop["id"]).status_code == 400
+
+
+def test_delete_photo():
+    client = make_client(AGENCY_A)
+    prop = create_property(client)
+    photo = upload(client, prop["id"]).json()
+    resp = client.delete(f"{photos_url(prop['id'])}{photo['id']}/")
+    assert resp.status_code == 204
+    assert client.get(photos_url(prop["id"])).json() == []
+    assert client.get(f"{URL}{prop['id']}/").json()["photo_count"] == 0
+
+
+def test_photos_of_other_agency_are_hidden():
+    prop = create_property(make_client(AGENCY_B), "B-1")
+    photo = upload(make_client(AGENCY_B), prop["id"]).json()
+    client = make_client(AGENCY_A)
+    assert client.get(photos_url(prop["id"])).status_code == 404
+    assert upload(client, prop["id"]).status_code == 404
+    assert client.delete(f"{photos_url(prop['id'])}{photo['id']}/").status_code == 404
+    assert PropertyMedia.objects.count() == 1
+
+
+def test_photos_require_a_token():
+    assert APIClient().get(photos_url(uuid.uuid4())).status_code == 401
+
+

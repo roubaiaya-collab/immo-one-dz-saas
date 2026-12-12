@@ -151,3 +151,11 @@ RABBITMQ_EXCHANGE = os.environ.get("RABBITMQ_EXCHANGE", "immo.events")
 # Service identity : utilisé pour connaître le forfait de l'agence.
 IDENTITY_URL = os.environ.get("IDENTITY_URL", "http://127.0.0.1:8000")
 IDENTITY_TIMEOUT = 3  # secondes
+
+
+#Photos des biens
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+MAX_PHOTO_SIZE = 5 * 1024 * 1024 # 5 Mo
+MAX_PHOTOS_PER_PROPERTY = 10
+
