@@ -27,3 +27,13 @@ class IsManagerOrAdmin(BasePermission):
 
     def has_permission(self, request, view):
         return _has_role(request, [User.Role.ADMIN, User.Role.MANAGER])
+
+
+class IsAgencyMember(BasePermission):
+    """Admin, manager ou agent rattaché à une agence."""
+
+    def has_permission(self, request, view):
+        return _has_role(
+            request, [User.Role.ADMIN, User.Role.MANAGER, User.Role.AGENT]
+        )
+

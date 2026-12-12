@@ -2,12 +2,17 @@
 
 from rest_framework import viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from .events import publish_event
 from .models import Property
 from .permissions import IsAgencyMember
+from .plans import get_max_properties
 from .serializers import PropertySerializer
+
+
+LIMIT_MESSAGE = "Limite de biens du forfait atteinte. Passez à un forfait supérieur."
 
 
 class PropertyViewSet(viewsets.ModelViewSet):
@@ -30,6 +35,15 @@ class PropertyViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = self.request.user
+        limit = get_max_properties(self.request)
+        if limit is not None:
+            used = (
+                Property.objects.filter(agency_id=user.agency_id)
+                .exclude(status=Property.Status.ARCHIVED)
+                .count()
+            )
+            if used >= limit:
+                raise ValidationError(LIMIT_MESSAGE)
         prop = serializer.save(agency_id=user.agency_id, agent_id=user.id)
         publish_event("property.created", prop)
 

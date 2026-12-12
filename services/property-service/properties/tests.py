@@ -10,6 +10,7 @@ from unittest import mock
 from django.conf import settings
 from rest_framework.test import APIClient
 from .events import publish_event
+from .plans import IdentityUnavailable, get_max_properties
 
 
 pytestmark = pytest.mark.django_db
@@ -163,3 +164,53 @@ def test_creation_works_when_broker_is_down(settings):
     settings.RABBITMQ_URL = "amqp://guest:guest@127.0.0.1:1/%2F"
     resp = make_client(AGENCY_A).post(URL, body(), format="json")
     assert resp.status_code == 201
+
+
+
+@pytest.fixture(autouse=True)
+def plan_limit():
+    """Par défaut, aucun appel réseau vers identity : limite très large."""
+    with mock.patch("properties.views.get_max_properties", return_value=1000) as patched:
+        yield patched
+
+
+def test_property_limit_blocks_creation_and_archiving_frees_a_slot(plan_limit):
+    plan_limit.return_value = 2
+    client = make_client(AGENCY_A)
+    first = client.post(URL, body(reference="A-1"), format="json")
+    assert first.status_code == 201
+    assert client.post(URL, body(reference="A-2"), format="json").status_code == 201
+    assert client.post(URL, body(reference="A-3"), format="json").status_code == 400
+    client.post(f"{URL}{first.json()['id']}/archive/")
+    assert client.post(URL, body(reference="A-3"), format="json").status_code == 201
+
+
+def test_property_limit_is_counted_per_agency(plan_limit):
+    plan_limit.return_value = 1
+    assert make_client(AGENCY_A).post(URL, body(reference="A-1"), format="json").status_code == 201
+    assert make_client(AGENCY_B).post(URL, body(reference="B-1"), format="json").status_code == 201
+
+
+def test_creation_returns_503_ehen_identity_is_down(plan_limit):
+    plan_limit.side_effect = IdentityUnavailable()
+    resp = make_client(AGENCY_A).post(URL, body(), format="json")
+    assert resp.status_code == 503
+
+
+def test_limit_is_read_from_identity_with_the_user_token():
+    fake = mock.Mock()
+    fake.json.return_value = {"plan": {"max_properties": 42}}
+    request = SimpleNamespace(META={"HTTP_AUTHORIZATION": "Bearer abc"})
+    with mock.patch("properties.plans.requests.get", return_value=fake) as get:
+        assert get_max_properties(request) == 42
+    assert get.call_args.kwargs["headers"]["Authorization"] == "Bearer abc"
+    assert get.call_args.kwargs["timeout"] == 3
+
+
+def test_unreachable_identity_raises_a_clear_error(settings):
+    settings.IDENTITY_URL = "http://127.0.0.1:1"  # personne n'écoute
+    request = SimpleNamespace(META={"HTTP_AUTHORIZATION": "Bearer abc"})
+    with pytest.raises(IdentityUnavailable):
+        get_max_properties(request)
+
+    

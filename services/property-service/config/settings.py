@@ -147,3 +147,7 @@ RABBITMQ_ENABLED = os.environ.get("RABBITMQ_ENABLED", "0") == "1"
 RABBITMQ_URL = os.environ.get("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/%2F")
 RABBITMQ_EXCHANGE = os.environ.get("RABBITMQ_EXCHANGE", "immo.events")
 
+
+# Service identity : utilisé pour connaître le forfait de l'agence.
+IDENTITY_URL = os.environ.get("IDENTITY_URL", "http://127.0.0.1:8000")
+IDENTITY_TIMEOUT = 3  # secondes

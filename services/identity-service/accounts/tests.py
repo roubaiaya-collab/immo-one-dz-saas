@@ -235,3 +235,10 @@ def test_expired_subscription_falls_back_to_starter(world, plans):
     assert sub["subscribed"] is False
     assert sub["plan"]["code"] == "starter"
 
+
+def test_any_agency_member_can_read_subscription(world, plans):
+    for user in (world.admin_a, world.manager_a, world.agent_a):
+        assert client_for(user).get("/api/v1/subscription/").status_code == 200
+    assert client_for(world.super_admin).get("/api/v1/subscription/").status_code == 403
+
+
