@@ -1,4 +1,3 @@
-from django.test import TestCase
 
 from types import SimpleNamespace
 
@@ -7,8 +6,12 @@ from rest_framework.test import APIClient
 
 from datetime import timedelta
 from django.utils import timezone
+from django.core.management import call_command
+from django.core.management.base import CommandError
 
 from .models import Agency, User, Payment, Plan, Subscription
+
+from unittest import mock
 
 PASSWORD = "MotDePasse2026!"
 URL = "/api/v1/employees/"
@@ -242,3 +245,34 @@ def test_any_agency_member_can_read_subscription(world, plans):
     assert client_for(world.super_admin).get("/api/v1/subscription/").status_code == 403
 
 
+def test_health_is_public_and_reports_ok(db):
+    resp = APIClient().get("/health")
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "ok"
+    assert resp.json()["service"] == "identity-service"
+
+
+def test_health_returns_503_when_database_is_down(db):
+    with mock.patch("config.health.connection") as connection:
+        connection.cursor.side_effect = Exception("base indisponible")
+        resp = APIClient().get("/health")
+    assert resp.status_code == 503
+    assert resp.json()["status"] == "error"
+
+
+def test_consul_register_sends_the_health_check(settings):
+    settings.SERVICE_ADDRESS = "10.0.0.5"
+    settings.SERVICE_PORT = 8000
+    with mock.patch("accounts.management.commands.consul_register.requests.put") as put:
+        call_command("consul_register")
+    assert put.call_args.args[0].endswith("/v1/agent/service/register")
+    payload = put.call_args.kwargs["json"]
+    assert payload["Name"] == "identity-service"
+    assert payload["Check"]["HTTP"] == "http://10.0.0.5:8000/health"
+
+
+
+def test_consul_down_gives_a_clear_error(settings):
+    settings.CONSUL_URL = "http://127.0.0.1:1"  # personne n'écoute
+    with pytest.raises(CommandError):
+        call_command("consul_register")

@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-wih@*!$uck&vdbrv(3s@3!+8)r589$wi@djx*!kgr+x9d!=x0=
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 
 # Application definition
@@ -145,4 +145,17 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
     "ALGORITHM": "HS256",
     "SIGNING_KEY": JWT_SIGNING_KEY,
+}
+
+# Nom et addresse diu service, utilisés pour l'inscription dans Consul.
+SERVICE_NAME = os.environ.get("SERVICE_NAME", "identity-service")
+SERVICE_ADDRESS = os.environ.get("SERVICE_ADDRESS", "127.0.0.1")
+SERVICE_PORT = int(os.environ.get("SERVICE_PORT", "8000"))
+CONSUL_URL = os.environ.get("CONSUL_URL", "http://127.0.0.1:8500")
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "IMMO ONE DZ - identity-service",
+    "DESCRIPTION": "Authentification, agences, employés, forfaits et paiement simulé.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }
