@@ -344,3 +344,21 @@ def test_consul_down_gives_a_clear_error(settings):
     with pytest.raises(CommandError):
         call_command("consul_register")
 
+def test_cors_allows_the_frontend_origin(db):
+    resp = APIClient().options(
+        "/api/v1/properties/",
+        HTTP_ORIGIN="http://localhost:3000",
+        HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
+        HTTP_ACCESS_CONTROL_REQUEST_HEADERS="authorization",
+    )
+    assert resp.headers["Access-Control-Allow-Origin"] == "http://localhost:3000"
+
+
+def test_cors_rejects_unknown_origin(db):
+    resp = APIClient().options(
+        "/api/v1/properties/",
+        HTTP_ORIGIN="http://site-inconnu.example",
+        HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
+    )
+    assert "Access-Control-Allow-Origin" not in resp.headers
+
