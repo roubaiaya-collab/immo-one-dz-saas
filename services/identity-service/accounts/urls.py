@@ -7,6 +7,7 @@ from .views import (
     AgencyViewSet,
     EmployeeViewSet,
     LoginView,
+    MeView,
     PaymentViewSet,
     PlanViewSet,
     SubscriptionView,
@@ -20,6 +21,7 @@ router.register("payments", PaymentViewSet, basename="payment")
 
 urlpatterns = [
     path("auth/login/", LoginView.as_view(), name="login"),
+    path("auth/me/", MeView.as_view(), name="me"),
     path("auth/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     # L'inscription doit être avant le routeur, sinon "register" serait pris pour un identifiant.
     path("agencies/register/", AgencyRegisterView.as_view(), name="agency-register"),

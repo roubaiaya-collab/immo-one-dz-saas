@@ -35,6 +35,34 @@ LIMIT_MESSAGE = "Limite d'agence du forfait atteinte. Passez à un forfait supé
 class LoginView(TokenObtainPairView):
     serializer_class = LoginSerializer
 
+class MeView(APIView):
+    """Identité de l'utilisateur authentifié (consommée par le BFF frontend)."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        agency = user.agency
+        return Response(
+            {
+                "id": str(user.pk),
+                "username": user.username,
+                "email": user.email,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "role": user.role,
+                "agency": (
+                    None
+                    if agency is None
+                    else {
+                        "id": str(agency.pk),
+                        "name": agency.name,
+                        "status": agency.status,
+                    }
+                ),
+            }
+        )
+
 class AgencyRegisterView(generics.CreateAPIView):
     """Inscription publique d'une agence (statut : en attente)"""
 

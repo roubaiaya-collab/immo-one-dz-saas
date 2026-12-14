@@ -8,7 +8,14 @@ from .models import Agency, User, Payment, Plan
 
 
 class LoginSerializer(TokenObtainPairSerializer):
-    """Connexion : le jeton contient user_id, role et agency_id."""
+    """Connexion : le jeton contient user_id, role et agency_id.
+
+    Le champ ``username`` accepte aussi une adresse e-mail : si aucune
+    correspondance exacte n'existe pour le nom d'utilisateur, on résout
+    l'identifiant par e-mail (insensible à la casse). Les contrôles de mot
+    de passe, de compte actif et d'agence active restent ceux de SimpleJWT
+    et de :meth:`validate`.
+    """
 
     @classmethod
     def get_token(cls, user):
@@ -18,6 +25,15 @@ class LoginSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
+        identifier = (attrs.get(self.username_field) or "").strip()
+        if identifier:
+            attrs[self.username_field] = identifier
+            # Priorité au nom d'utilisateur exact (comportement historique).
+            if not User.objects.filter(username=identifier).exists():
+                user = User.objects.filter(email__iexact=identifier).first()
+                if user is not None:
+                    attrs[self.username_field] = user.get_username()
+
         data = super().validate(attrs)
         user = self.user
         # Seule une agence validée (active) peut se connecter.

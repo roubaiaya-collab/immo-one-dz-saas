@@ -1,15 +1,20 @@
 import type { ReactNode } from "react";
+
+import { requireRole } from "@/lib/auth/session.server";
+
 import AdminHeader from "./components/AdminHeader";
 import AdminSidebar from "./components/AdminSidebar";
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+  const session = await requireRole(["super_admin", "admin"]);
+
   return (
     <div className="min-h-screen bg-[#F7F8FA]">
-      <AdminHeader />
+      <AdminHeader user={session.user} />
 
       <AdminSidebar />
 

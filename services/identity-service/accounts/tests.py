@@ -276,3 +276,122 @@ def test_consul_down_gives_a_clear_error(settings):
     settings.CONSUL_URL = "http://127.0.0.1:1"  # personne n'écoute
     with pytest.raises(CommandError):
         call_command("consul_register")
+
+
+LOGIN_URL = "/api/v1/auth/login/"
+ME_URL = "/api/v1/auth/me/"
+
+
+def test_login_accepts_the_email_in_the_username_field(world):
+    resp = APIClient().post(
+        LOGIN_URL,
+        {"username": "admin_a@test.dz", "password": PASSWORD},
+        format="json",
+    )
+    assert resp.status_code == 200
+    assert resp.json()["access"]
+    assert resp.json()["refresh"]
+
+
+def test_login_email_is_case_insensitive(world):
+    resp = APIClient().post(
+        LOGIN_URL,
+        {"username": "ADMIN_A@TEST.DZ", "password": PASSWORD},
+        format="json",
+    )
+    assert resp.status_code == 200
+
+
+def test_login_still_accepts_the_username(world):
+    resp = APIClient().post(
+        LOGIN_URL,
+        {"username": "admin_a", "password": PASSWORD},
+        format="json",
+    )
+    assert resp.status_code == 200
+
+
+def test_login_rejects_an_unknown_email(world):
+    resp = APIClient().post(
+        LOGIN_URL,
+        {"username": "inconnu@test.dz", "password": PASSWORD},
+        format="json",
+    )
+    assert resp.status_code == 401
+
+
+def test_login_rejects_a_wrong_password_with_an_email(world):
+    resp = APIClient().post(
+        LOGIN_URL,
+        {"username": "admin_a@test.dz", "password": "mauvais-mot-de-passe"},
+        format="json",
+    )
+    assert resp.status_code == 401
+
+
+def test_me_requires_authentication(world):
+    assert APIClient().get(ME_URL).status_code == 401
+
+
+def test_me_returns_the_authenticated_identity(world):
+    login = APIClient().post(
+        LOGIN_URL,
+        {"username": "manager_a@test.dz", "password": PASSWORD},
+        format="json",
+    )
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.json()['access']}")
+
+    resp = client.get(ME_URL)
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["username"] == "manager_a"
+    assert body["email"] == "manager_a@test.dz"
+    assert body["role"] == User.Role.MANAGER
+    assert body["agency"]["id"] == str(world.agency_a.id)
+    assert body["agency"]["name"] == "Agence A"
+    assert "password" not in body
+
+
+def test_me_returns_a_null_agency_for_the_super_admin(world):
+    login = APIClient().post(
+        LOGIN_URL,
+        {"username": "super", "password": PASSWORD},
+        format="json",
+    )
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.json()['access']}")
+    assert client.get(ME_URL).json()["agency"] is None
+
+
+def test_seed_demo_accounts_is_repeatable_and_creates_the_three_roles(
+    db, monkeypatch
+):
+    monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "Colibri-Lune-2026!")
+    monkeypatch.setenv("DEMO_MANAGER_PASSWORD", "Cedre-Orage-2026!")
+    monkeypatch.setenv("DEMO_AGENT_PASSWORD", "Sable-Aurore-2026!")
+
+    call_command("seed_demo_accounts", "--non-interactive", verbosity=0)
+    call_command("seed_demo_accounts", "--non-interactive", verbosity=0)
+
+    users = User.objects.filter(agency__name="Agence Démo IMMO ONE DZ")
+    assert users.count() == 3
+    assert set(users.values_list("role", flat=True)) == {
+        User.Role.ADMIN,
+        User.Role.MANAGER,
+        User.Role.AGENT,
+    }
+    assert all(user.is_active for user in users)
+
+    login = APIClient().post(
+        LOGIN_URL,
+        {"username": "admin@demo.dz", "password": "Colibri-Lune-2026!"},
+        format="json",
+    )
+    assert login.status_code == 200
+
+
+def test_seed_demo_accounts_requires_passwords_in_non_interactive_mode(db):
+    with pytest.raises(CommandError):
+        call_command("seed_demo_accounts", "--non-interactive", verbosity=0)
