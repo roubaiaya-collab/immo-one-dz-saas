@@ -1,0 +1,914 @@
+openapi: 3.0.3
+info:
+  title: IMMO ONE DZ - Clients Service API
+  version: 1.0.0
+paths:
+  /api/v1/clients/:
+    get:
+      operationId: api_v1_clients_list
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Client'
+          description: ''
+    post:
+      operationId: api_v1_clients_create
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Client'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Client'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Client'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+  /api/v1/clients/{id}/:
+    get:
+      operationId: api_v1_clients_retrieve
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this client.
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+    put:
+      operationId: api_v1_clients_update
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this client.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Client'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Client'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Client'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+    patch:
+      operationId: api_v1_clients_partial_update
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this client.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClient'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedClient'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedClient'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+    delete:
+      operationId: api_v1_clients_destroy
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this client.
+        required: true
+      tags:
+      - api
+      responses:
+        '204':
+          description: No response body
+  /api/v1/interactions/:
+    get:
+      operationId: api_v1_interactions_list
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Interaction'
+          description: ''
+    post:
+      operationId: api_v1_interactions_create
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Interaction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Interaction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Interaction'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Interaction'
+          description: ''
+  /api/v1/interactions/{id}/:
+    get:
+      operationId: api_v1_interactions_retrieve
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this interaction.
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Interaction'
+          description: ''
+    put:
+      operationId: api_v1_interactions_update
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this interaction.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Interaction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Interaction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Interaction'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Interaction'
+          description: ''
+    patch:
+      operationId: api_v1_interactions_partial_update
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this interaction.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedInteraction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedInteraction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedInteraction'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Interaction'
+          description: ''
+    delete:
+      operationId: api_v1_interactions_destroy
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this interaction.
+        required: true
+      tags:
+      - api
+      responses:
+        '204':
+          description: No response body
+  /api/v1/schema/:
+    get:
+      operationId: api_v1_schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/search-profiles/:
+    get:
+      operationId: api_v1_search_profiles_list
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SearchProfile'
+          description: ''
+    post:
+      operationId: api_v1_search_profiles_create
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SearchProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SearchProfile'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchProfile'
+          description: ''
+  /api/v1/search-profiles/{id}/:
+    get:
+      operationId: api_v1_search_profiles_retrieve
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this search profile.
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchProfile'
+          description: ''
+    put:
+      operationId: api_v1_search_profiles_update
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this search profile.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SearchProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SearchProfile'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchProfile'
+          description: ''
+    patch:
+      operationId: api_v1_search_profiles_partial_update
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this search profile.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSearchProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSearchProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSearchProfile'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchProfile'
+          description: ''
+    delete:
+      operationId: api_v1_search_profiles_destroy
+      description: Automatically filters reads by agency_id and attaches agency_id
+        on create.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this search profile.
+        required: true
+      tags:
+      - api
+      responses:
+        '204':
+          description: No response body
+  /health/:
+    get:
+      operationId: health_retrieve
+      description: Health check endpoint used by Consul.
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    Client:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        search_profiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchProfile'
+          readOnly: true
+        interactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Interaction'
+          readOnly: true
+        agency_id:
+          type: string
+          format: uuid
+          readOnly: true
+        assigned_agent_id:
+          type: string
+          format: uuid
+          nullable: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          maxLength: 20
+        email:
+          nullable: true
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        client_type:
+          $ref: '#/components/schemas/ClientTypeEnum'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - agency_id
+      - created_at
+      - first_name
+      - id
+      - interactions
+      - last_name
+      - phone
+      - search_profiles
+    ClientTypeEnum:
+      enum:
+      - buyer
+      - tenant
+      - owner
+      type: string
+      description: |-
+        * `buyer` - Acheteur
+        * `tenant` - Locataire
+        * `owner` - Propriétaire
+    Interaction:
+      type: object
+      description: Makes sure a SearchProfile or Interaction only links to a Client
+        from the same agency.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        agency_id:
+          type: string
+          format: uuid
+          readOnly: true
+        agent_id:
+          type: string
+          format: uuid
+        interaction_type:
+          $ref: '#/components/schemas/InteractionTypeEnum'
+        notes:
+          type: string
+        date:
+          type: string
+          format: date-time
+          readOnly: true
+        client:
+          type: string
+          format: uuid
+      required:
+      - agency_id
+      - agent_id
+      - client
+      - date
+      - id
+      - interaction_type
+      - notes
+    InteractionTypeEnum:
+      enum:
+      - call
+      - email
+      - meeting
+      - note
+      type: string
+      description: |-
+        * `call` - Appel
+        * `email` - Email
+        * `meeting` - Réunion
+        * `note` - Note
+    PatchedClient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        search_profiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchProfile'
+          readOnly: true
+        interactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Interaction'
+          readOnly: true
+        agency_id:
+          type: string
+          format: uuid
+          readOnly: true
+        assigned_agent_id:
+          type: string
+          format: uuid
+          nullable: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          maxLength: 20
+        email:
+          nullable: true
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        client_type:
+          $ref: '#/components/schemas/ClientTypeEnum'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedInteraction:
+      type: object
+      description: Makes sure a SearchProfile or Interaction only links to a Client
+        from the same agency.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        agency_id:
+          type: string
+          format: uuid
+          readOnly: true
+        agent_id:
+          type: string
+          format: uuid
+        interaction_type:
+          $ref: '#/components/schemas/InteractionTypeEnum'
+        notes:
+          type: string
+        date:
+          type: string
+          format: date-time
+          readOnly: true
+        client:
+          type: string
+          format: uuid
+    PatchedSearchProfile:
+      type: object
+      description: Makes sure a SearchProfile or Interaction only links to a Client
+        from the same agency.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        agency_id:
+          type: string
+          format: uuid
+          readOnly: true
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        property_type:
+          type: string
+          maxLength: 50
+        budget_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        budget_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        zones:
+          type: string
+          maxLength: 255
+        surface_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        rooms_min:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        client:
+          type: string
+          format: uuid
+    SearchProfile:
+      type: object
+      description: Makes sure a SearchProfile or Interaction only links to a Client
+        from the same agency.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        agency_id:
+          type: string
+          format: uuid
+          readOnly: true
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        property_type:
+          type: string
+          maxLength: 50
+        budget_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        budget_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        zones:
+          type: string
+          maxLength: 255
+        surface_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        rooms_min:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        client:
+          type: string
+          format: uuid
+      required:
+      - agency_id
+      - budget_max
+      - client
+      - created_at
+      - id
+      - property_type
+      - zones
+    StatusEnum:
+      enum:
+      - active
+      - pending
+      - inactive
+      type: string
+      description: |-
+        * `active` - Actif
+        * `pending` - En négociation
+        * `inactive` - Inactif
+    TransactionTypeEnum:
+      enum:
+      - sale
+      - rent
+      type: string
+      description: |-
+        * `sale` - Achat
+        * `rent` - Location
