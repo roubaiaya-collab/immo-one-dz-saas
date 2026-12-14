@@ -49,6 +49,14 @@ export async function setSessionCookie(
   store.set(SESSION_COOKIE, token, sessionCookieOptions());
 }
 
+export async function saveRefreshedSession(
+  session: SessionPayload,
+): Promise<void> {
+  const token = await signSession(session, getSessionSecret());
+  const store = await cookies();
+  store.set(SESSION_COOKIE, token, sessionCookieOptions());
+}
+
 export async function clearSessionCookie(): Promise<void> {
   const store = await cookies();
   store.set(SESSION_COOKIE, "", {

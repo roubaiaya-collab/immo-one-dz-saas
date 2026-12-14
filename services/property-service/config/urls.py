@@ -22,6 +22,7 @@ from config.health import health
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("api/v1/crm/", include("crm.urls")),
     path("api/v1/", include("properties.urls")),
     path("health", health, name="health"),
 ]

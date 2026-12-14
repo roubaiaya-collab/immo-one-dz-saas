@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --import tsx --test tests/bff-permissions.test.ts tests/bff-payloads.test.ts tests/bff-errors.test.ts tests/mappers.test.ts tests/session.test.ts tests/identity.test.ts tests/token-refresh.test.ts tests/bff.test.ts tests/manager-adapters.test.ts tests/agent-adapters.test.ts"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",
@@ -23,6 +24,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

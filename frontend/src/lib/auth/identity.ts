@@ -19,6 +19,16 @@ interface IdentityProfile {
   agency: { id: string; name: string; status: string } | null;
 }
 
+export interface IdentityEmployee {
+  id: string;
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role: string;
+  is_active: boolean;
+}
+
 export class IdentityError extends Error {
   readonly status: number;
 
@@ -46,9 +56,13 @@ function timeoutMs(): number {
 async function identityFetch(
   path: string,
   init: RequestInit,
+  timeoutOverrideMs?: number,
 ): Promise<{ response: Response; data: unknown }> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs());
+  const timer = setTimeout(
+    () => controller.abort(),
+    timeoutOverrideMs ?? timeoutMs(),
+  );
 
   try {
     const response = await fetch(identityUrl(path), {
@@ -138,6 +152,89 @@ export async function fetchIdentityProfile(
   }
 
   return data as IdentityProfile;
+}
+
+export async function fetchAgencyEmployees(
+  accessToken: string,
+  timeoutOverrideMs?: number,
+): Promise<IdentityEmployee[]> {
+  const { response, data } = await identityFetch(
+    "/api/v1/employees/",
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+    timeoutOverrideMs,
+  );
+
+  if (!response.ok) {
+    throw new IdentityError(
+      "L'annuaire des employés est indisponible.",
+      response.status === 403 ? 403 : 503,
+    );
+  }
+
+  return Array.isArray(data) ? (data as IdentityEmployee[]) : [];
+}
+
+function readAccessToken(data: unknown): string | null {
+  if (!data || typeof data !== "object" || !("access" in data)) {
+    return null;
+  }
+  const access = (data as { access?: unknown }).access;
+  return typeof access === "string" && access ? access : null;
+}
+
+const refreshInFlight = new Map<string, Promise<{ access: string }>>();
+
+async function performRefresh(
+  refreshToken: string,
+): Promise<{ access: string }> {
+  const { response, data } = await identityFetch("/api/v1/auth/refresh/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh: refreshToken }),
+  });
+
+  if (response.status === 400 || response.status === 401) {
+    throw new IdentityError(
+      "Votre session a expiré. Veuillez vous reconnecter.",
+      401,
+    );
+  }
+  if (!response.ok) {
+    throw new IdentityError(
+      "Le service d'authentification est temporairement indisponible.",
+      503,
+    );
+  }
+
+  const access = readAccessToken(data);
+  if (!access) {
+    throw new IdentityError(
+      "Réponse inattendue du service d'authentification.",
+      502,
+    );
+  }
+
+  return { access };
+}
+
+/**
+ * Rafraîchit un jeton d'accès. Les appels concurrents portant sur le même
+ * refresh token partagent la même requête au sein du processus Next.js.
+ */
+export function refreshWithIdentity(
+  refreshToken: string,
+): Promise<{ access: string }> {
+  const existing = refreshInFlight.get(refreshToken);
+  if (existing) return existing;
+
+  const promise = performRefresh(refreshToken).finally(() => {
+    refreshInFlight.delete(refreshToken);
+  });
+  refreshInFlight.set(refreshToken, promise);
+  return promise;
 }
 
 /** Durée de vie réelle du jeton d'accès, lue sans le vérifier. */

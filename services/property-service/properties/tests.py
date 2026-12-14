@@ -27,7 +27,7 @@ AGENCY_A = str(uuid.uuid4())
 AGENCY_B = str(uuid.uuid4())
 
 
-def make_client(agency_id, role="agent"):
+def make_client(agency_id, role="manager"):
     """Client authentifié par un jeton fabriqué comme le ferait identity."""
     payload = {
         "token_type": "access",
@@ -67,6 +67,29 @@ def test_invalid_token_is_rejected():
 
 def test_super_admin_has_no_access():
     assert make_client(None, role="super_admin").get(URL).status_code == 403
+
+
+def test_admin_can_create_property():
+    resp = make_client(AGENCY_A, role="admin").post(URL, body(), format="json")
+    assert resp.status_code == 201
+
+
+def test_agent_can_read_but_cannot_modify_properties():
+    manager = make_client(AGENCY_A)
+    created = manager.post(URL, body(), format="json")
+    detail_url = f"{URL}{created.json()['id']}/"
+
+    agent = make_client(AGENCY_A, role="agent")
+    assert agent.get(URL).status_code == 200
+    assert agent.get(detail_url).status_code == 200
+    assert (
+        agent.post(URL, body(reference="A-2"), format="json").status_code == 403
+    )
+    assert (
+        agent.patch(detail_url, {"city": "Oran"}, format="json").status_code == 403
+    )
+    assert agent.post(f"{detail_url}archive/").status_code == 403
+    assert manager.get(detail_url).json()["city"] == "Alger"
 
 
 def test_agency_comes_from_token_not_from_body():
@@ -297,6 +320,47 @@ def test_delete_photo():
     assert resp.status_code == 204
     assert client.get(photos_url(prop["id"])).json() == []
     assert client.get(f"{URL}{prop['id']}/").json()["photo_count"] == 0
+
+
+def test_admin_can_upload_and_delete_photo():
+    admin = make_client(AGENCY_A, role="admin")
+    prop = create_property(admin)
+
+    photo = upload(admin, prop["id"])
+    assert photo.status_code == 201
+
+    deleted = admin.delete(f"{photos_url(prop['id'])}{photo.json()['id']}/")
+    assert deleted.status_code == 204
+    assert admin.get(photos_url(prop["id"])).json() == []
+
+
+def test_manager_can_upload_and_delete_photo():
+    manager = make_client(AGENCY_A, role="manager")
+    prop = create_property(manager)
+
+    photo = upload(manager, prop["id"])
+    assert photo.status_code == 201
+
+    deleted = manager.delete(f"{photos_url(prop['id'])}{photo.json()['id']}/")
+    assert deleted.status_code == 204
+    assert manager.get(photos_url(prop["id"])).json() == []
+
+
+def test_agent_can_view_but_cannot_upload_or_delete_photo():
+    manager = make_client(AGENCY_A)
+    prop = create_property(manager)
+    photo = upload(manager, prop["id"]).json()
+    agent = make_client(AGENCY_A, role="agent")
+
+    listing = agent.get(photos_url(prop["id"]))
+    assert listing.status_code == 200
+    assert [row["id"] for row in listing.json()] == [photo["id"]]
+
+    assert upload(agent, prop["id"]).status_code == 403
+    assert (
+        agent.delete(f"{photos_url(prop['id'])}{photo['id']}/").status_code == 403
+    )
+    assert manager.get(photos_url(prop["id"])).json()[0]["id"] == photo["id"]
 
 
 def test_photos_of_other_agency_are_hidden():

@@ -141,6 +141,22 @@ export async function verifySession(
   }
 }
 
+/**
+ * Construit une session rafraîchie sans modifier le reste du payload signé.
+ * Seuls le jeton d'accès et sa date d'expiration changent.
+ */
+export function buildRefreshedSession(
+  session: SessionPayload,
+  accessToken: string,
+  accessExpiresAt: number,
+): SessionPayload {
+  return {
+    ...session,
+    accessToken,
+    accessExpiresAt,
+  };
+}
+
 export function sessionCookieOptions() {
   // Secure par défaut en production. La démonstration locale en HTTP avec
   // `next start` peut mettre SESSION_COOKIE_SECURE=false ; ne jamais faire

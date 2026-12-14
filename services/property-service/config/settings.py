@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'drf_spectacular',
     'properties',
+    'crm',
 ]
 
 MIDDLEWARE = [
@@ -126,9 +127,10 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Clé qui vérifie les jetons délivrés par le service identity (provisoire, voir plus bas).
+# Clé qui vérifie les jetons délivrés par le service identity.
+# Le nom de la variable doit être identique à celui utilisé par Identity.
 JWT_SIGNING_KEY = os.environ.get(
-    "JWT-SIGNING_KEY", "immo-one-dz-dev-signing-key-change-in-production-2026"
+    "JWT_SIGNING_KEY", "immo-one-dz-dev-signing-key-change-in-production-2026"
 )
 
 REST_FRAMEWORK = {

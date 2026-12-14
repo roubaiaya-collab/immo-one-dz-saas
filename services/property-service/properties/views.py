@@ -7,7 +7,7 @@ from rest_framework.response import Response
 
 from .events import publish_event
 from .models import Property
-from .permissions import IsAgencyMember
+from .permissions import IsAgencyMember, IsManagerOrAdmin
 from .plans import get_max_properties
 from .serializers import PropertySerializer
 
@@ -22,6 +22,12 @@ class PropertyViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAgencyMember]
     # Pas de suppression définitive : on archive.
     http_method_names = ["get", "post", "patch", "head", "options"]
+
+    def get_permissions(self):
+        # Les agents consultent les biens ; seuls admin/manager les modifient.
+        if self.action in ("list", "retrieve"):
+            return [IsAgencyMember()]
+        return [IsManagerOrAdmin()]
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):

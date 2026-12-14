@@ -4,29 +4,43 @@ export type VisitType =
   | "Relance"
   | "Réunion";
 
-export interface CalendarEvent {
-  id: number;
-  title: string;
-  subtitle: string;
-  day: number;
-  startHour: number;
-  startMinute: number;
-  duration: number;
-  type: VisitType;
-  color: "navy" | "gold" | "green";
-  location?: string;
-  client?: string;
+export type VisitStatus =
+  | "À confirmer"
+  | "Confirmée"
+  | "Terminée"
+  | "Annulée";
+
+export interface Visit {
+  id: string;
+  clientId: string;
+  clientName: string;
+  propertyId: string | null;
+  propertyReference: string | null;
+  scheduledDate: string;
+  scheduledTime: string;
+  durationMinutes: number;
+  visitType: VisitType;
+  status: VisitStatus;
+  notes: string;
 }
 
-export interface UpcomingEvent {
-  id: number;
-  title: string;
-  time: string;
-  date: string;
-  color: "navy" | "gold" | "green";
+export interface VisitForm {
+  clientId: string;
+  propertyId: string;
+  scheduledDate: string;
+  scheduledTime: string;
+  durationMinutes: string;
+  visitType: VisitType;
+  status: VisitStatus;
+  notes: string;
 }
 
-export interface VisitsCalendarData {
-  events: CalendarEvent[];
-  upcoming: UpcomingEvent[];
+export interface VisitOption {
+  id: string;
+  label: string;
+}
+
+export interface VisitOptions {
+  clients: VisitOption[];
+  properties: VisitOption[];
 }

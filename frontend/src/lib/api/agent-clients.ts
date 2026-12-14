@@ -1,30 +1,31 @@
-import { MOCK_AGENT_CLIENTS } from "@/app/agent/clients/mock";
-import type { AgentClientsData } from "@/app/agent/clients/types";
+import type {
+  Client,
+  FollowUpStatus,
+} from "@/app/manager/clients/types";
 
-const USE_MOCK = true;
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { toAgentClientUpdatePayload } from "./agent-adapters";
+import { bffRequest } from "./bff-client";
+import { toClient } from "./manager-adapters";
+import type { ClientDto } from "./mappers";
 
-async function request<T>(path: string): Promise<T> {
-  if (!API_URL) {
-    throw new Error("API URL non configurée.");
-  }
+/**
+ * Seul PATCH autorisé pour un agent : statut de suivi et notes.
+ * Le BFF rejette tout autre champ avant d'atteindre le backend.
+ */
+export async function updateAgentClient(
+  id: string,
+  followUpStatus: FollowUpStatus,
+  notes: string,
+): Promise<Client> {
+  const dto = await bffRequest<ClientDto>(
+    `/api/clients/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(
+        toAgentClientUpdatePayload(followUpStatus, notes),
+      ),
+    },
+  );
 
-  const response = await fetch(`${API_URL}${path}`, {
-    credentials: "include",
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error(`Erreur API : ${response.status}`);
-  }
-
-  return response.json() as Promise<T>;
-}
-
-export async function getAgentClients(): Promise<AgentClientsData> {
-  if (USE_MOCK) {
-    return MOCK_AGENT_CLIENTS;
-  }
-
-  return request<AgentClientsData>("/agent/clients");
+  return toClient(dto);
 }

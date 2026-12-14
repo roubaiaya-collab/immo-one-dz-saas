@@ -1,22 +1,17 @@
+import type { VisitStatus } from "@/app/manager/visits/types";
+
 export interface AgentStat {
   id: string;
   label: string;
   value: number;
-  icon: "clients" | "visits" | "reminders" | "recommendations";
+  icon: "clients" | "visits" | "reminders";
   color: string;
 }
 
 export interface DailyProgram {
-  id: number;
+  id: string;
   time: string;
   title: string;
   client: string;
-  location?: string;
-  status: "Confirmée" | "À faire";
-}
-
-export interface AgentDashboardData {
-  agentName: string;
-  stats: AgentStat[];
-  program: DailyProgram[];
+  status: VisitStatus;
 }

@@ -9,22 +9,37 @@ export type Status =
 export type Transaction = "Vente" | "Location";
 
 export interface Property {
-  ref: string;
+  id: string;
+  reference: string;
+  typeCode: string;
   type: string;
-  zone: string;
+  transactionCode: "sale" | "rent";
   transaction: Transaction;
-  price: string;
-  agent: string;
+  price: number;
+  address: string;
+  city: string;
+  zone: string;
+  surface: number | null;
+  rooms: number | null;
+  bedrooms: number | null;
+  agent: string | null;
+  photoCount: number;
+  statusCode: string;
   status: Status;
 }
 
 export interface PropertyForm {
-  type: string;
-  zone: string;
-  transaction: Transaction;
+  reference: string;
+  propertyType: string;
+  transactionType: "sale" | "rent";
   price: string;
-  agent: string;
-  status: Status;
+  address: string;
+  city: string;
+  zone: string;
+  surface: string;
+  rooms: string;
+  bedrooms: string;
+  status: string;
 }
 
 export interface PropertiesData {

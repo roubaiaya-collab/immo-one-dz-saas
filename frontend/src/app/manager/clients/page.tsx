@@ -1,64 +1,88 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import {
-  Search,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  UserRound,
-  Phone,
-  ChevronDown,
-  Home,
-  MapPin,
   BedDouble,
-  Ruler,
+  ChevronDown,
   Eye,
+  Home,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  Plus,
+  Ruler,
+  Search,
+  Trash2,
+  UserRound,
+  X,
 } from "lucide-react";
 
 import {
+  apiErrorMessage,
+  apiFieldErrors,
+} from "@/lib/api/bff-client";
+import {
   createClient,
-  createDemand,
   deleteClient,
-  deleteDemand,
   getAvailableProperties,
   getClientsData,
   updateClient,
   updateClientStatus,
-  updateDemand,
 } from "@/lib/api/clients";
+import {
+  CLIENT_STATUS_OPTIONS,
+  CLIENT_TYPE_OPTIONS,
+  FOLLOW_UP_OPTIONS,
+  PROPERTY_TYPE_OPTIONS,
+  TRANSACTION_OPTIONS,
+} from "@/lib/api/manager-adapters";
+import {
+  createSearchProfile,
+  deleteSearchProfile,
+  updateSearchProfile,
+} from "@/lib/api/search-profiles";
 
 import type {
   ActiveDemand,
   AvailableProperty,
   Client,
+  ClientForm,
   ClientStatus,
   ClientsData,
-  DemandTransaction,
+  DemandForm,
+  FollowUpStatus,
 } from "./types";
 
-/* ---------- INITIAL FORMS ---------- */
+/* ---------- Initial forms ---------- */
 
-const EMPTY_CLIENT: Omit<Client, "id"> = {
+const EMPTY_CLIENT: ClientForm = {
   name: "",
+  email: "",
   phone: "",
-  agent: "",
+  type: "acheteur",
   status: "En attente",
+  followUpStatus: "Nouveau",
+  notes: "",
 };
 
-const EMPTY_DEMAND: Omit<ActiveDemand, "id"> = {
-  clientId: 0,
-  transaction: "Achat",
-  propertyType: "Appartement",
+const EMPTY_DEMAND: DemandForm = {
+  transactionCode: "sale",
+  propertyType: "apartment",
   city: "",
-  budget: 0,
-  surface: 0,
-  rooms: 0,
+  budget: "",
+  surface: "",
+  rooms: "",
+  notes: "",
 };
 
-/* ---------- HELPERS ---------- */
+/* ---------- Helpers ---------- */
 
 function statusClass(status: ClientStatus) {
   switch (status) {
@@ -73,45 +97,64 @@ function statusClass(status: ClientStatus) {
   }
 }
 
+function followUpClass(status: FollowUpStatus) {
+  switch (status) {
+    case "Nouveau":
+      return "bg-[#DCE6F5] text-[#3B5B8C]";
+
+    case "En cours":
+      return "bg-[#FBE8B8] text-[#D18B16]";
+
+    case "À relancer":
+      return "bg-[#F8D7DA] text-[#B02A37]";
+
+    case "Converti":
+      return "bg-[#CDEFD0] text-[#2E8B3E]";
+  }
+}
+
 function money(
   value: number,
-  transaction: DemandTransaction
+  transaction: "sale" | "rent",
 ) {
-  return transaction === "Location"
+  return transaction === "rent"
     ? `${value.toLocaleString("fr-FR")} DA/mois`
     : `${value.toLocaleString("fr-FR")} DA`;
 }
 
-/* ---------- MATCHING ---------- */
+function fieldError(
+  errors: Record<string, string[]>,
+  field: string,
+): string | undefined {
+  return errors[field]?.[0];
+}
+
+/* ---------- Matching ---------- */
 
 function getMatches(
   demand: ActiveDemand,
-  properties: AvailableProperty[]
+  properties: AvailableProperty[],
 ) {
   return properties.filter((property) => {
-    if (property.status !== "Disponible") {
-      return false;
-    }
+    if (property.status !== "Disponible") return false;
 
     const sameTransaction =
-      property.transaction === demand.transaction;
+      property.transactionCode === demand.transactionCode;
 
     const sameType =
-      property.propertyType.toLowerCase() ===
-      demand.propertyType.toLowerCase();
+      property.propertyType === demand.propertyType;
 
     const sameCity =
-      property.city.toLowerCase() ===
-      demand.city.toLowerCase();
+      property.city.toLowerCase() === demand.city.toLowerCase();
 
-    const withinBudget =
-      property.price <= demand.budget;
+    const withinBudget = property.price <= demand.budget;
 
     const surfaceClose =
+      demand.surface <= 0 ||
       property.surface >= demand.surface * 0.8;
 
     const roomsClose =
-      property.rooms >= demand.rooms;
+      demand.rooms <= 0 || property.rooms >= demand.rooms;
 
     return (
       sameTransaction &&
@@ -124,7 +167,7 @@ function getMatches(
   });
 }
 
-/* ---------- MODAL ---------- */
+/* ---------- Modal ---------- */
 
 function Modal({
   title,
@@ -138,7 +181,6 @@ function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-
         <div className="mb-5 flex items-center justify-between">
           <h3 className="text-lg font-bold text-[#142D56]">
             {title}
@@ -148,199 +190,255 @@ function Modal({
             onClick={onClose}
             className="rounded-full p-1 text-gray-500 hover:bg-gray-100"
             aria-label="Fermer"
+            type="button"
           >
             <X size={20} />
           </button>
         </div>
 
         {children}
-
       </div>
     </div>
   );
 }
 
-/* ---------- MAIN PAGE ---------- */
+/* ---------- Main page ---------- */
 
 export default function ClientsPage() {
   const [data, setData] = useState<ClientsData | null>(null);
-
-  const [properties, setProperties] = useState<
-    AvailableProperty[]
-  >([]);
+  const [properties, setProperties] = useState<AvailableProperty[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const [search, setSearch] = useState("");
 
-  const [selectedClientId, setSelectedClientId] =
-    useState<number | null>(null);
-
-  const [activeStatusId, setActiveStatusId] =
-    useState<number | null>(null);
+  const [selectedClientId, setSelectedClientId] = useState<
+    string | null
+  >(null);
+  const [activeStatusId, setActiveStatusId] = useState<
+    string | null
+  >(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState<
+    string | null
+  >(null);
 
   const [modal, setModal] = useState<
     "client" | "demand" | null
   >(null);
 
-  const [editingClient, setEditingClient] =
-    useState<Client | null>(null);
-
+  const [editingClient, setEditingClient] = useState<Client | null>(
+    null,
+  );
   const [editingDemand, setEditingDemand] =
     useState<ActiveDemand | null>(null);
 
-  const [clientForm, setClientForm] = useState(EMPTY_CLIENT);
-
+  const [clientForm, setClientForm] =
+    useState<ClientForm>(EMPTY_CLIENT);
   const [demandForm, setDemandForm] =
-    useState(EMPTY_DEMAND);
+    useState<DemandForm>(EMPTY_DEMAND);
+
+  const [formErrors, setFormErrors] = useState<
+    Record<string, string[]>
+  >({});
+  const [saving, setSaving] = useState(false);
 
   const [matchesDemand, setMatchesDemand] =
     useState<ActiveDemand | null>(null);
 
-  const [saving, setSaving] = useState(false);
+  /* ---------- Load data ---------- */
 
-  /* ---------- LOAD DATA ---------- */
+  const loadData = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
 
-  async function refresh() {
-    const [clientsData, availableProperties] =
-      await Promise.all([
+    try {
+      const [clientsData, availableProperties] = await Promise.all([
         getClientsData(),
         getAvailableProperties(),
       ]);
 
-    setData(clientsData);
-    setProperties(availableProperties);
+      setData(clientsData);
+      setProperties(availableProperties);
+      setError("");
 
-    setSelectedClientId((current) => {
-      if (
-        current &&
-        clientsData.clients.some(
-          (client) => client.id === current
-        )
-      ) {
-        return current;
-      }
+      setSelectedClientId((current) => {
+        if (
+          current &&
+          clientsData.clients.some((client) => client.id === current)
+        ) {
+          return current;
+        }
 
-      return clientsData.clients[0]?.id ?? null;
-    });
-  }
-
-  useEffect(() => {
-    async function load() {
-      try {
-        await refresh();
-      } catch {
-        setError("Impossible de charger les données.");
-      } finally {
-        setLoading(false);
-      }
+        return clientsData.clients[0]?.id ?? null;
+      });
+    } catch (loadError) {
+      setError(
+        apiErrorMessage(
+          loadError,
+          "Impossible de charger les données.",
+        ),
+      );
+    } finally {
+      if (showLoading) setLoading(false);
     }
-
-    void load();
   }, []);
 
-  /* ---------- SEARCH ---------- */
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 3500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  /* ---------- Search ---------- */
 
   const filteredClients = useMemo(() => {
     if (!data) return [];
 
     const query = search.toLowerCase().trim();
 
-    return data.clients.filter(
-      (client) =>
-        client.name.toLowerCase().includes(query) ||
-        client.phone.toLowerCase().includes(query) ||
-        client.agent.toLowerCase().includes(query)
-    );
+    return data.clients.filter((client) => {
+      const haystack = [
+        client.name,
+        client.phone,
+        client.email,
+        client.agent,
+        client.typeLabel,
+        client.followUpStatus,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return haystack.includes(query);
+    });
   }, [data, search]);
 
-  /* ---------- SELECTED CLIENT ---------- */
+  /* ---------- Selection ---------- */
 
   const selectedClient =
     data?.clients.find(
-      (client) => client.id === selectedClientId
+      (client) => client.id === selectedClientId,
     ) ?? null;
 
   const selectedDemands =
     data?.demands.filter(
-      (demand) => demand.clientId === selectedClientId
+      (demand) => demand.clientId === selectedClientId,
     ) ?? [];
 
-  /* ---------- CHANGE STATUS ---------- */
+  /* ---------- Change commercial status ---------- */
 
   async function changeStatus(
-    clientId: number,
-    status: ClientStatus
+    clientId: string,
+    status: ClientStatus,
   ) {
     try {
-      setData(
-        await updateClientStatus(clientId, status)
+      setUpdatingStatusId(clientId);
+      setError("");
+
+      const updated = await updateClientStatus(clientId, status);
+
+      setData((current) =>
+        current
+          ? {
+              ...current,
+              clients: current.clients.map((client) =>
+                client.id === updated.id ? updated : client,
+              ),
+            }
+          : current,
       );
 
       setActiveStatusId(null);
-    } catch {
-      setError("Impossible de modifier le statut.");
+      setNotice("Le statut du client a été mis à jour.");
+    } catch (statusError) {
+      setError(
+        apiErrorMessage(
+          statusError,
+          "Impossible de modifier le statut du client.",
+        ),
+      );
+    } finally {
+      setUpdatingStatusId(null);
     }
   }
 
-  /* ---------- CLIENT CRUD ---------- */
+  /* ---------- Client CRUD ---------- */
 
   function openNewClient() {
     setEditingClient(null);
     setClientForm(EMPTY_CLIENT);
+    setFormErrors({});
+    setError("");
     setModal("client");
   }
 
   function openEditClient(client: Client) {
     setEditingClient(client);
-
     setClientForm({
       name: client.name,
+      email: client.email,
       phone: client.phone,
-      agent: client.agent,
+      type: client.type,
       status: client.status,
+      followUpStatus: client.followUpStatus,
+      notes: client.notes,
     });
-
+    setFormErrors({});
+    setError("");
     setModal("client");
   }
 
   async function saveClient(
-    event: React.FormEvent<HTMLFormElement>
+    event: React.FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
+    setError("");
+    setFormErrors({});
 
     if (
       !clientForm.name.trim() ||
-      !clientForm.phone.trim() ||
-      !clientForm.agent.trim()
+      !clientForm.email.trim() ||
+      !clientForm.phone.trim()
     ) {
+      setFormErrors({
+        name: ["Le nom complet est obligatoire."],
+        email: ["L'adresse e-mail est obligatoire."],
+        phone: ["Le téléphone est obligatoire."],
+      });
       return;
     }
 
-    setSaving(true);
+    const isEdit = editingClient !== null;
 
     try {
-      const result = editingClient
-        ? await updateClient(
-            editingClient.id,
-            clientForm
-          )
+      setSaving(true);
+
+      const saved = editingClient
+        ? await updateClient(editingClient.id, clientForm)
         : await createClient(clientForm);
 
-      setData(result);
-
-      if (!editingClient) {
-        const created = result.clients[0];
-
-        if (created) {
-          setSelectedClientId(created.id);
-        }
-      }
-
       setModal(null);
-    } catch {
-      setError("Impossible d'enregistrer le client.");
+      setEditingClient(null);
+      setNotice(
+        isEdit
+          ? "Le client a été modifié avec succès."
+          : "Le client a été ajouté avec succès.",
+      );
+
+      await loadData(false);
+      setSelectedClientId(saved.id);
+    } catch (saveError) {
+      setError(
+        apiErrorMessage(
+          saveError,
+          "Impossible d'enregistrer le client.",
+        ),
+      );
+      setFormErrors(apiFieldErrors(saveError));
     } finally {
       setSaving(false);
     }
@@ -348,73 +446,107 @@ export default function ClientsPage() {
 
   async function removeClient(client: Client) {
     const confirmed = window.confirm(
-      `Supprimer le client ${client.name} et ses demandes ?`
+      `Supprimer le client ${client.name} ainsi que ses profils de recherche et ses visites ?`,
     );
 
     if (!confirmed) return;
 
     try {
-      const result = await deleteClient(client.id);
-
-      setData(result);
-
-      setSelectedClientId(
-        result.clients[0]?.id ?? null
+      setError("");
+      await deleteClient(client.id);
+      setNotice("Le client a été supprimé avec succès.");
+      await loadData(false);
+    } catch (deleteError) {
+      setError(
+        apiErrorMessage(
+          deleteError,
+          "Impossible de supprimer le client.",
+        ),
       );
-    } catch {
-      setError("Impossible de supprimer le client.");
     }
   }
 
-  /* ---------- DEMAND CRUD ---------- */
+  /* ---------- Search profile CRUD ---------- */
 
   function openNewDemand() {
     if (!selectedClient) return;
 
     setEditingDemand(null);
-
-    setDemandForm({
-      ...EMPTY_DEMAND,
-      clientId: selectedClient.id,
-    });
-
+    setDemandForm(EMPTY_DEMAND);
+    setFormErrors({});
+    setError("");
     setModal("demand");
   }
 
   function openEditDemand(demand: ActiveDemand) {
     setEditingDemand(demand);
-    setDemandForm({ ...demand });
+    setDemandForm({
+      transactionCode: demand.transactionCode,
+      propertyType: demand.propertyType,
+      city: demand.city,
+      budget: String(demand.budget),
+      surface:
+        demand.surface > 0 ? String(demand.surface) : "",
+      rooms: demand.rooms > 0 ? String(demand.rooms) : "",
+      notes: demand.notes,
+    });
+    setFormErrors({});
+    setError("");
     setModal("demand");
   }
 
   async function saveDemand(
-    event: React.FormEvent<HTMLFormElement>
+    event: React.FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
+    setError("");
+    setFormErrors({});
 
-    if (
-      !demandForm.city.trim() ||
-      demandForm.budget <= 0 ||
-      demandForm.surface <= 0 ||
-      demandForm.rooms <= 0
-    ) {
+    if (!editingDemand && !selectedClient) {
+      setError("Sélectionnez un client avant de créer un profil.");
       return;
     }
 
-    setSaving(true);
+    const budget = Number(demandForm.budget);
+
+    if (!demandForm.city.trim()) {
+      setFormErrors({ city: ["La ville est obligatoire."] });
+      return;
+    }
+    if (!Number.isFinite(budget) || budget <= 0) {
+      setFormErrors({
+        budget: ["Le budget doit être supérieur à 0."],
+      });
+      return;
+    }
+
+    const isEdit = editingDemand !== null;
 
     try {
-      const result = editingDemand
-        ? await updateDemand(
-            editingDemand.id,
-            demandForm
-          )
-        : await createDemand(demandForm);
+      setSaving(true);
 
-      setData(result);
+      if (editingDemand) {
+        await updateSearchProfile(editingDemand.id, demandForm);
+      } else if (selectedClient) {
+        await createSearchProfile(selectedClient.id, demandForm);
+      }
+
       setModal(null);
-    } catch {
-      setError("Impossible d'enregistrer la demande.");
+      setEditingDemand(null);
+      setNotice(
+        isEdit
+          ? "Le profil de recherche a été modifié avec succès."
+          : "Le profil de recherche a été ajouté avec succès.",
+      );
+      await loadData(false);
+    } catch (saveError) {
+      setError(
+        apiErrorMessage(
+          saveError,
+          "Impossible d'enregistrer le profil de recherche.",
+        ),
+      );
+      setFormErrors(apiFieldErrors(saveError));
     } finally {
       setSaving(false);
     }
@@ -422,19 +554,27 @@ export default function ClientsPage() {
 
   async function removeDemand(demand: ActiveDemand) {
     const confirmed = window.confirm(
-      "Supprimer cette demande ?"
+      "Supprimer ce profil de recherche ?",
     );
 
     if (!confirmed) return;
 
     try {
-      setData(await deleteDemand(demand.id));
-    } catch {
-      setError("Impossible de supprimer la demande.");
+      setError("");
+      await deleteSearchProfile(demand.id);
+      setNotice("Le profil de recherche a été supprimé.");
+      await loadData(false);
+    } catch (deleteError) {
+      setError(
+        apiErrorMessage(
+          deleteError,
+          "Impossible de supprimer le profil de recherche.",
+        ),
+      );
     }
   }
 
-  /* ---------- LOADING ---------- */
+  /* ---------- Loading / fatal states ---------- */
 
   if (loading) {
     return (
@@ -452,18 +592,14 @@ export default function ClientsPage() {
     );
   }
 
-  /* ---------- RENDER ---------- */
+  /* ---------- Render ---------- */
 
   return (
     <div className="min-h-screen bg-[#FFFBE8] px-4 py-5 md:px-6">
-
-      {/* HEADER */}
-
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-
         <div>
           <h1 className="text-2xl font-bold text-[#142D56]">
-            Clients et demandes
+            Clients et profils de recherche
           </h1>
 
           <p className="mt-1 text-sm text-[#687995]">
@@ -474,37 +610,39 @@ export default function ClientsPage() {
         <span className="rounded-full bg-[#142D56] px-4 py-2 text-xs font-semibold text-white">
           Manager
         </span>
-
       </div>
 
-      {/* ERROR */}
+      {notice && (
+        <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+          {notice}
+        </div>
+      )}
 
       {error && (
         <div className="mb-4 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
           {error}
 
-          <button onClick={() => setError("")}>
+          <button
+            type="button"
+            onClick={() => setError("")}
+            aria-label="Fermer le message"
+          >
             <X size={16} />
           </button>
         </div>
       )}
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.25fr_0.9fr]">
-
-        {/* CLIENTS TABLE */}
+        {/* Clients table */}
 
         <section className="min-h-[480px] overflow-visible rounded-md border border-[#E8E4D4] bg-[#F7F7ED] shadow-sm">
-
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E4D4] p-4">
-
             <h2 className="font-bold text-[#142D56]">
               Fiches clients
             </h2>
 
             <div className="flex flex-wrap items-center gap-2">
-
               <div className="relative">
-
                 <Search
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8792A5]"
                   size={16}
@@ -512,11 +650,10 @@ export default function ClientsPage() {
 
                 <input
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(event) => setSearch(event.target.value)}
                   placeholder="Rechercher..."
                   className="w-44 rounded-md border border-[#DEDCCF] bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-[#B58A3D]"
                 />
-
               </div>
 
               <button
@@ -526,23 +663,16 @@ export default function ClientsPage() {
                 <Plus size={16} />
                 Ajouter
               </button>
-
             </div>
-
           </div>
 
-          {/* TABLE HEADER */}
-
-          <div className="grid grid-cols-[1.2fr_1fr_0.8fr_1fr] gap-2 border-b border-[#E8E4D4] px-4 py-3 text-xs font-bold uppercase tracking-wide text-[#7C8798]">
-
+          <div className="grid grid-cols-[1.4fr_1fr_0.8fr_1fr_0.8fr] gap-2 border-b border-[#E8E4D4] px-4 py-3 text-xs font-bold uppercase tracking-wide text-[#7C8798]">
             <span>Client</span>
             <span>Téléphone</span>
             <span>Agent</span>
             <span>Statut</span>
-
+            <span>Suivi</span>
           </div>
-
-          {/* TABLE ROWS */}
 
           {filteredClients.length === 0 ? (
             <p className="p-8 text-center text-sm text-[#687995]">
@@ -550,51 +680,53 @@ export default function ClientsPage() {
             </p>
           ) : (
             filteredClients.map((client) => (
-
               <div
                 key={client.id}
-                onClick={() =>
-                  setSelectedClientId(client.id)
-                }
-                className={`grid cursor-pointer grid-cols-[1.2fr_1fr_0.8fr_1fr] items-center gap-2 border-b border-[#ECE9DD] px-4 py-4 text-sm transition hover:bg-[#F0EFDF] ${
+                onClick={() => setSelectedClientId(client.id)}
+                className={`grid cursor-pointer grid-cols-[1.4fr_1fr_0.8fr_1fr_0.8fr] items-center gap-2 border-b border-[#ECE9DD] px-4 py-4 text-sm transition hover:bg-[#F0EFDF] ${
                   selectedClientId === client.id
                     ? "bg-[#EFEDDA]"
                     : ""
                 }`}
               >
-
                 <div className="min-w-0">
-
                   <p className="truncate font-semibold text-[#142D56]">
                     {client.name}
                   </p>
 
-                  <div className="mt-1 flex gap-2">
+                  <span className="mt-1 inline-block rounded-full bg-[#E8E4D4] px-2 py-0.5 text-[10px] font-semibold text-[#8A713D]">
+                    {client.typeLabel}
+                  </span>
 
+                  <p className="mt-1 truncate text-[11px] text-[#687995]">
+                    {client.email}
+                  </p>
+
+                  <div className="mt-1 flex gap-2">
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
+                      onClick={(event) => {
+                        event.stopPropagation();
                         openEditClient(client);
                       }}
                       className="text-[#8A713D] hover:text-[#142D56]"
                       title="Modifier"
+                      type="button"
                     >
                       <Pencil size={14} />
                     </button>
 
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
+                      onClick={(event) => {
+                        event.stopPropagation();
                         void removeClient(client);
                       }}
                       className="text-red-500 hover:text-red-700"
                       title="Supprimer"
+                      type="button"
                     >
                       <Trash2 size={14} />
                     </button>
-
                   </div>
-
                 </div>
 
                 <span className="truncate text-[#53627A]">
@@ -605,23 +737,21 @@ export default function ClientsPage() {
                   {client.agent}
                 </span>
 
-                {/* STATUS DROPDOWN */}
-
                 <div
                   className="relative"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(event) => event.stopPropagation()}
                 >
-
                   <button
                     onClick={() =>
                       setActiveStatusId(
                         activeStatusId === client.id
                           ? null
-                          : client.id
+                          : client.id,
                       )
                     }
-                    className={`flex max-w-full items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold ${statusClass(
-                      client.status
+                    disabled={updatingStatusId === client.id}
+                    className={`flex max-w-full items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold disabled:opacity-60 ${statusClass(
+                      client.status,
                     )}`}
                   >
                     <span className="truncate">
@@ -632,62 +762,53 @@ export default function ClientsPage() {
                   </button>
 
                   {activeStatusId === client.id && (
-
                     <div className="absolute right-0 top-9 z-20 w-44 rounded-md border border-gray-200 bg-white p-1 shadow-lg">
-
-                      {(
-                        [
-                          "En négociation",
-                          "En attente",
-                          "Satisfait",
-                        ] as ClientStatus[]
-                      ).map((status) => (
-
+                      {CLIENT_STATUS_OPTIONS.map((option) => (
                         <button
-                          key={status}
+                          key={option.value}
                           onClick={() =>
                             void changeStatus(
                               client.id,
-                              status
+                              option.label,
                             )
                           }
                           className={`block w-full rounded px-3 py-2 text-left text-xs hover:bg-gray-100 ${
-                            client.status === status
+                            client.status === option.label
                               ? "font-bold text-[#142D56]"
                               : "text-gray-700"
                           }`}
+                          type="button"
                         >
-                          {status}
+                          {option.label}
                         </button>
-
                       ))}
-
                     </div>
-
                   )}
-
                 </div>
 
+                <span
+                  className={`w-fit rounded-full px-2 py-1 text-[11px] font-semibold ${followUpClass(
+                    client.followUpStatus,
+                  )}`}
+                >
+                  {client.followUpStatus}
+                </span>
               </div>
-
             ))
           )}
 
           <p className="px-4 py-3 text-xs text-[#8792A5]">
             {filteredClients.length} client(s)
           </p>
-
         </section>
 
-        {/* CLIENT DEMANDS */}
+        {/* Search profiles */}
 
         <section className="rounded-md border border-[#E8E4D4] bg-[#F7F7ED] p-4 shadow-sm">
-
           <div className="mb-4 flex items-center justify-between gap-2">
-
             <div>
               <h2 className="font-bold text-[#142D56]">
-                Demandes du client
+                Profils de recherche
               </h2>
 
               <p className="mt-1 text-xs text-[#8792A5]">
@@ -703,51 +824,64 @@ export default function ClientsPage() {
               <Plus size={15} />
               Ajouter
             </button>
-
           </div>
 
           {selectedClient ? (
             <>
-
-              {/* SELECTED CLIENT */}
-
               <div className="mb-4 rounded-lg bg-[#EFEDDA] p-3">
-
                 <div className="flex items-center gap-2 font-semibold text-[#142D56]">
                   <UserRound size={16} />
                   {selectedClient.name}
                 </div>
 
-                <div className="mt-2 flex items-center gap-2 text-xs text-[#687995]">
-                  <Phone size={13} />
-                  {selectedClient.phone}
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#687995]">
+                  <span className="flex items-center gap-1">
+                    <Phone size={13} />
+                    {selectedClient.phone}
+                  </span>
+
+                  <span className="flex items-center gap-1">
+                    <Mail size={13} />
+                    {selectedClient.email}
+                  </span>
                 </div>
 
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#687995]">
+                  <span className="rounded-full bg-white px-2 py-0.5 font-semibold text-[#8A713D]">
+                    {selectedClient.typeLabel}
+                  </span>
+
+                  <span
+                    className={`rounded-full px-2 py-0.5 font-semibold ${followUpClass(
+                      selectedClient.followUpStatus,
+                    )}`}
+                  >
+                    {selectedClient.followUpStatus}
+                  </span>
+                </div>
+
+                {selectedClient.notes && (
+                  <p className="mt-2 text-xs text-[#53627A]">
+                    {selectedClient.notes}
+                  </p>
+                )}
               </div>
 
-              {/* DEMANDS */}
-
               {selectedDemands.length === 0 ? (
-
                 <p className="rounded-lg border border-dashed border-[#D9D3BD] p-6 text-center text-sm text-[#687995]">
-                  Ce client n'a pas encore de demande.
+                  Ce client n&apos;a pas encore de profil de
+                  recherche.
                 </p>
-
               ) : (
-
                 selectedDemands.map((demand) => {
-
-                  const matches = getMatches(
-                    demand,
-                    properties
-                  );
+                  const matches = getMatches(demand, properties);
 
                   const availableForTransaction =
                     properties.filter(
                       (property) =>
                         property.status === "Disponible" &&
-                        property.transaction ===
-                          demand.transaction
+                        property.transactionCode ===
+                          demand.transactionCode,
                     );
 
                   const percentage =
@@ -755,146 +889,127 @@ export default function ClientsPage() {
                       ? Math.round(
                           (matches.length /
                             availableForTransaction.length) *
-                            100
+                            100,
                         )
                       : 0;
 
                   return (
-
                     <article
                       key={demand.id}
                       className="mb-3 rounded-lg border border-[#E5E0CF] bg-white p-4"
                     >
-
                       <div className="mb-3 flex items-start justify-between gap-2">
-
                         <div>
-
                           <span className="rounded-full bg-[#E8E4D4] px-2.5 py-1 text-xs font-semibold text-[#8A713D]">
                             {demand.transaction}
                           </span>
 
                           <h3 className="mt-2 font-bold text-[#142D56]">
-                            {demand.propertyType}
+                            {demand.propertyTypeLabel}
                           </h3>
 
                           <p className="mt-1 flex items-center gap-1 text-xs text-[#687995]">
                             <MapPin size={13} />
                             {demand.city}
                           </p>
-
                         </div>
 
                         <div className="flex gap-2">
-
                           <button
-                            onClick={() =>
-                              openEditDemand(demand)
-                            }
+                            onClick={() => openEditDemand(demand)}
                             className="text-[#8A713D]"
                             title="Modifier"
+                            type="button"
                           >
                             <Pencil size={15} />
                           </button>
 
                           <button
-                            onClick={() =>
-                              void removeDemand(demand)
-                            }
+                            onClick={() => void removeDemand(demand)}
                             className="text-red-500"
                             title="Supprimer"
+                            type="button"
                           >
                             <Trash2 size={15} />
                           </button>
-
                         </div>
-
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 text-xs text-[#53627A]">
-
                         <span className="flex items-center gap-1">
                           <Home size={13} />
-                          Budget : {money(
+                          Budget :{" "}
+                          {money(
                             demand.budget,
-                            demand.transaction
+                            demand.transactionCode,
                           )}
                         </span>
 
-                        <span className="flex items-center gap-1">
-                          <Ruler size={13} />
-                          {demand.surface} m²
-                        </span>
+                        {demand.surface > 0 && (
+                          <span className="flex items-center gap-1">
+                            <Ruler size={13} />
+                            {demand.surface} m² min.
+                          </span>
+                        )}
 
-                        <span className="flex items-center gap-1">
-                          <BedDouble size={13} />
-                          {demand.rooms} pièce(s)
-                        </span>
-
+                        {demand.rooms > 0 && (
+                          <span className="flex items-center gap-1">
+                            <BedDouble size={13} />
+                            {demand.rooms} pièce(s) min.
+                          </span>
+                        )}
                       </div>
 
-                      {/* MATCHING */}
+                      {demand.notes && (
+                        <p className="mt-3 text-xs text-[#687995]">
+                          {demand.notes}
+                        </p>
+                      )}
 
                       <div className="mt-4 border-t border-[#EEEBDD] pt-3">
-
                         <div className="mb-2 flex items-center justify-between text-xs">
-
                           <span className="font-semibold text-[#142D56]">
-                            Correspondance avec les biens disponibles
+                            Correspondance avec les biens
+                            disponibles
                           </span>
 
                           <span className="font-bold text-[#2E8B57]">
                             {percentage}% · {matches.length} bien(s)
                           </span>
-
                         </div>
 
                         <div className="h-2 overflow-hidden rounded-full bg-[#E8E8DE]">
-
                           <div
                             className="h-full rounded-full bg-[#72B77A]"
-                            style={{
-                              width: `${percentage}%`,
-                            }}
+                            style={{ width: `${percentage}%` }}
                           />
-
                         </div>
 
                         <button
-                          onClick={() =>
-                            setMatchesDemand(demand)
-                          }
+                          onClick={() => setMatchesDemand(demand)}
                           className="mt-3 flex items-center gap-1 text-xs font-semibold text-[#8A713D] hover:underline"
+                          type="button"
                         >
                           <Eye size={14} />
                           Voir les biens correspondants
                         </button>
-
                       </div>
-
                     </article>
-
                   );
                 })
               )}
-
             </>
           ) : (
-
             <p className="rounded-lg border border-dashed border-[#D9D3BD] p-6 text-center text-sm text-[#687995]">
               Aucun client sélectionné.
             </p>
-
           )}
-
         </section>
-
       </div>
 
-      {/* ADD / EDIT CLIENT MODAL */}
+      {/* Client modal */}
 
       {modal === "client" && (
-
         <Modal
           title={
             editingClient
@@ -903,81 +1018,179 @@ export default function ClientsPage() {
           }
           onClose={() => setModal(null)}
         >
-
-          <form
-            onSubmit={saveClient}
-            className="space-y-4"
-          >
-
+          <form onSubmit={saveClient} className="space-y-4">
             <label className="block text-sm font-medium text-[#53627A]">
               Nom complet
-
               <input
                 required
                 value={clientForm.name}
-                onChange={(e) =>
+                onChange={(event) =>
                   setClientForm({
                     ...clientForm,
-                    name: e.target.value,
+                    name: event.target.value,
                   })
                 }
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-[#B58A3D]"
               />
+              {fieldError(formErrors, "name") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "name")}
+                </span>
+              )}
+            </label>
+
+            <label className="block text-sm font-medium text-[#53627A]">
+              Adresse e-mail
+              <input
+                required
+                type="email"
+                value={clientForm.email}
+                onChange={(event) =>
+                  setClientForm({
+                    ...clientForm,
+                    email: event.target.value,
+                  })
+                }
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-[#B58A3D]"
+              />
+              {fieldError(formErrors, "email") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "email")}
+                </span>
+              )}
             </label>
 
             <label className="block text-sm font-medium text-[#53627A]">
               Téléphone
-
               <input
                 required
                 value={clientForm.phone}
-                onChange={(e) =>
+                onChange={(event) =>
                   setClientForm({
                     ...clientForm,
-                    phone: e.target.value,
+                    phone: event.target.value,
                   })
                 }
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-[#B58A3D]"
               />
+              {fieldError(formErrors, "phone") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "phone")}
+                </span>
+              )}
             </label>
 
-            <label className="block text-sm font-medium text-[#53627A]">
-              Agent responsable
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <label className="text-sm font-medium text-[#53627A]">
+                Type
+                <select
+                  value={clientForm.type}
+                  onChange={(event) =>
+                    setClientForm({
+                      ...clientForm,
+                      type: event.target
+                        .value as ClientForm["type"],
+                    })
+                  }
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                >
+                  {CLIENT_TYPE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                {fieldError(formErrors, "client_type") && (
+                  <span className="mt-1 block text-xs text-red-600">
+                    {fieldError(formErrors, "client_type")}
+                  </span>
+                )}
+              </label>
 
-              <input
-                required
-                value={clientForm.agent}
-                onChange={(e) =>
+              <label className="text-sm font-medium text-[#53627A]">
+                Statut commercial
+                <select
+                  value={clientForm.status}
+                  onChange={(event) =>
+                    setClientForm({
+                      ...clientForm,
+                      status: event.target
+                        .value as ClientForm["status"],
+                    })
+                  }
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                >
+                  {CLIENT_STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                {fieldError(formErrors, "commercial_status") && (
+                  <span className="mt-1 block text-xs text-red-600">
+                    {fieldError(
+                      formErrors,
+                      "commercial_status",
+                    )}
+                  </span>
+                )}
+              </label>
+
+              <label className="text-sm font-medium text-[#53627A]">
+                Statut de suivi
+                <select
+                  value={clientForm.followUpStatus}
+                  onChange={(event) =>
+                    setClientForm({
+                      ...clientForm,
+                      followUpStatus: event.target
+                        .value as ClientForm["followUpStatus"],
+                    })
+                  }
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                >
+                  {FOLLOW_UP_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                {fieldError(formErrors, "follow_up_status") && (
+                  <span className="mt-1 block text-xs text-red-600">
+                    {fieldError(
+                      formErrors,
+                      "follow_up_status",
+                    )}
+                  </span>
+                )}
+              </label>
+            </div>
+
+            <label className="block text-sm font-medium text-[#53627A]">
+              Notes
+              <textarea
+                rows={3}
+                value={clientForm.notes}
+                onChange={(event) =>
                   setClientForm({
                     ...clientForm,
-                    agent: e.target.value,
+                    notes: event.target.value,
                   })
                 }
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-[#B58A3D]"
               />
+              {fieldError(formErrors, "notes") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "notes")}
+                </span>
+              )}
             </label>
 
-            <label className="block text-sm font-medium text-[#53627A]">
-              Statut
-
-              <select
-                value={clientForm.status}
-                onChange={(e) =>
-                  setClientForm({
-                    ...clientForm,
-                    status: e.target.value as ClientStatus,
-                  })
-                }
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-              >
-                <option>En négociation</option>
-                <option>En attente</option>
-                <option>Satisfait</option>
-              </select>
-            </label>
+            {error && (
+              <p className="text-sm text-red-600">{error}</p>
+            )}
 
             <div className="flex justify-end gap-2 pt-2">
-
               <button
                 type="button"
                 onClick={() => setModal(null)}
@@ -990,149 +1203,193 @@ export default function ClientsPage() {
                 disabled={saving}
                 className="rounded-md bg-[#142D56] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
-                {saving
-                  ? "Enregistrement..."
-                  : "Enregistrer"}
+                {saving ? "Enregistrement..." : "Enregistrer"}
               </button>
-
             </div>
-
           </form>
-
         </Modal>
-
       )}
 
-      {/* ADD / EDIT DEMAND MODAL */}
+      {/* Search profile modal */}
 
       {modal === "demand" && selectedClient && (
-
         <Modal
           title={
             editingDemand
-              ? "Modifier la demande"
-              : "Ajouter une demande"
+              ? "Modifier le profil de recherche"
+              : "Ajouter un profil de recherche"
           }
           onClose={() => setModal(null)}
         >
-
           <form
             onSubmit={saveDemand}
             className="grid grid-cols-1 gap-4 sm:grid-cols-2"
           >
+            <p className="rounded-md bg-[#F7F7ED] px-3 py-2 text-sm text-[#53627A] sm:col-span-2">
+              Client :{" "}
+              <strong className="text-[#142D56]">
+                {editingDemand?.clientName ?? selectedClient.name}
+              </strong>
+            </p>
 
             <label className="text-sm font-medium text-[#53627A]">
               Transaction
-
               <select
-                value={demandForm.transaction}
-                onChange={(e) =>
+                value={demandForm.transactionCode}
+                onChange={(event) =>
                   setDemandForm({
                     ...demandForm,
-                    transaction: e.target.value as DemandTransaction,
+                    transactionCode: event.target
+                      .value as DemandForm["transactionCode"],
                   })
                 }
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
               >
-                <option>Achat</option>
-                <option>Location</option>
+                {TRANSACTION_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </label>
 
             <label className="text-sm font-medium text-[#53627A]">
               Type de bien
-
               <select
                 value={demandForm.propertyType}
-                onChange={(e) =>
+                onChange={(event) =>
                   setDemandForm({
                     ...demandForm,
-                    propertyType: e.target.value,
+                    propertyType: event.target.value,
                   })
                 }
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
               >
-                <option>Appartement</option>
-                <option>Studio</option>
-                <option>Villa</option>
-                <option>Terrain</option>
-                <option>Local commercial</option>
+                {PROPERTY_TYPE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
+              {fieldError(formErrors, "property_type") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "property_type")}
+                </span>
+              )}
             </label>
 
             <label className="text-sm font-medium text-[#53627A]">
               Ville / zone
-
               <input
                 required
                 value={demandForm.city}
-                onChange={(e) =>
+                onChange={(event) =>
                   setDemandForm({
                     ...demandForm,
-                    city: e.target.value,
+                    city: event.target.value,
                   })
                 }
                 placeholder="Ex. Hydra"
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
               />
+              {fieldError(formErrors, "city") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "city")}
+                </span>
+              )}
             </label>
 
             <label className="text-sm font-medium text-[#53627A]">
               Budget (DA)
-
               <input
                 required
                 min="1"
                 type="number"
-                value={demandForm.budget || ""}
-                onChange={(e) =>
+                value={demandForm.budget}
+                onChange={(event) =>
                   setDemandForm({
                     ...demandForm,
-                    budget: Number(e.target.value),
+                    budget: event.target.value,
                   })
                 }
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
               />
+              {fieldError(formErrors, "budget") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "budget")}
+                </span>
+              )}
             </label>
 
             <label className="text-sm font-medium text-[#53627A]">
-              Surface (m²)
-
+              Surface minimale (m²)
               <input
-                required
-                min="1"
+                min="0"
                 type="number"
-                value={demandForm.surface || ""}
-                onChange={(e) =>
+                value={demandForm.surface}
+                onChange={(event) =>
                   setDemandForm({
                     ...demandForm,
-                    surface: Number(e.target.value),
+                    surface: event.target.value,
                   })
                 }
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
               />
+              {fieldError(formErrors, "surface_min") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "surface_min")}
+                </span>
+              )}
             </label>
 
             <label className="text-sm font-medium text-[#53627A]">
-              Nombre de pièces
-
+              Nombre de pièces minimum
               <input
-                required
-                min="1"
+                min="0"
                 type="number"
-                value={demandForm.rooms || ""}
-                onChange={(e) =>
+                value={demandForm.rooms}
+                onChange={(event) =>
                   setDemandForm({
                     ...demandForm,
-                    rooms: Number(e.target.value),
+                    rooms: event.target.value,
                   })
                 }
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
               />
+              {fieldError(formErrors, "rooms_min") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "rooms_min")}
+                </span>
+              )}
             </label>
+
+            <label className="text-sm font-medium text-[#53627A] sm:col-span-2">
+              Notes
+              <textarea
+                rows={3}
+                value={demandForm.notes}
+                onChange={(event) =>
+                  setDemandForm({
+                    ...demandForm,
+                    notes: event.target.value,
+                  })
+                }
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+              />
+              {fieldError(formErrors, "notes") && (
+                <span className="mt-1 block text-xs text-red-600">
+                  {fieldError(formErrors, "notes")}
+                </span>
+              )}
+            </label>
+
+            {error && (
+              <p className="text-sm text-red-600 sm:col-span-2">
+                {error}
+              </p>
+            )}
 
             <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
-
               <button
                 type="button"
                 onClick={() => setModal(null)}
@@ -1145,82 +1402,61 @@ export default function ClientsPage() {
                 disabled={saving}
                 className="rounded-md bg-[#142D56] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
-                {saving
-                  ? "Enregistrement..."
-                  : "Enregistrer"}
+                {saving ? "Enregistrement..." : "Enregistrer"}
               </button>
-
             </div>
-
           </form>
-
         </Modal>
-
       )}
 
-      {/* MATCHING PROPERTIES MODAL */}
+      {/* Matching properties modal */}
 
       {matchesDemand && (
-
         <Modal
           title={`Biens correspondants — ${matchesDemand.city}`}
           onClose={() => setMatchesDemand(null)}
         >
-
           {getMatches(matchesDemand, properties).length === 0 ? (
-
             <p className="rounded-lg bg-[#F7F7ED] p-5 text-center text-sm text-[#687995]">
-              Aucun bien disponible ne correspond actuellement à cette demande.
+              Aucun bien disponible ne correspond actuellement à ce
+              profil.
             </p>
-
           ) : (
-
             <div className="space-y-3">
-
               {getMatches(matchesDemand, properties).map(
                 (property) => (
-
                   <div
                     key={property.id}
                     className="rounded-lg border border-[#E8E4D4] bg-[#F7F7ED] p-4"
                   >
-
                     <div className="flex items-center justify-between gap-2">
-
                       <strong className="text-[#142D56]">
-                        {property.ref} · {property.propertyType}
+                        {property.ref} · {property.propertyTypeLabel}
                       </strong>
 
                       <span className="rounded-full bg-[#CDEFD0] px-2 py-1 text-xs text-[#2E8B3E]">
                         Disponible
                       </span>
-
                     </div>
 
                     <p className="mt-2 text-sm text-[#687995]">
-                      {property.city} · {property.surface} m² · {property.rooms} pièce(s)
+                      {property.city} · {property.surface} m² ·{" "}
+                      {property.rooms} pièce(s)
                     </p>
 
                     <p className="mt-1 text-sm font-semibold text-[#142D56]">
                       {money(
                         property.price,
-                        property.transaction
+                        property.transactionCode,
                       )}
                     </p>
-
                   </div>
-
-                )
+                ),
               )}
-
             </div>
-
           )}
-
         </Modal>
-
       )}
-
     </div>
   );
 }

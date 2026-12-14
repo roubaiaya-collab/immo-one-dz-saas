@@ -1,177 +1,83 @@
-import {
-  createMockClient,
-  createMockDemand,
-  deleteMockClient,
-  deleteMockDemand,
-  getMockAvailableProperties,
-  getMockClientsData,
-  updateMockClient,
-  updateMockClientStatus,
-  updateMockDemand,
-} from "@/app/manager/clients/mock";
-
 import type {
-  ActiveDemand,
   AvailableProperty,
   Client,
+  ClientForm,
   ClientStatus,
   ClientsData,
 } from "@/app/manager/clients/types";
 
-const USE_MOCK = true;
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-async function request<T>(
-  path: string,
-  options?: RequestInit
-): Promise<T> {
-  if (!API_URL) {
-    throw new Error("API URL non configurée.");
-  }
-
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-    },
-    ...options,
-  });
-
-  if (!response.ok) {
-    throw new Error(`Erreur API : ${response.status}`);
-  }
-
-  return response.json() as Promise<T>;
-}
-
-/* ---------- CLIENTS ---------- */
+import { bffRequest } from "./bff-client";
+import {
+  toAvailableProperty,
+  toClient,
+  toClientPayload,
+} from "./manager-adapters";
+import type { ClientDto, PropertyDto } from "./mappers";
+import { getSearchProfiles } from "./search-profiles";
 
 export async function getClientsData(): Promise<ClientsData> {
-  if (USE_MOCK || !API_URL) {
-    return getMockClientsData();
-  }
+  const [clients, demands] = await Promise.all([
+    bffRequest<ClientDto[]>("/api/clients"),
+    getSearchProfiles(),
+  ]);
 
-  return request<ClientsData>("/manager/clients");
+  return {
+    clients: clients.map(toClient),
+    demands,
+  };
 }
 
-export async function createClient(
-  input: Omit<Client, "id">
-): Promise<ClientsData> {
-  if (USE_MOCK || !API_URL) {
-    return createMockClient(input);
-  }
-
-  return request<ClientsData>("/manager/clients", {
+export async function createClient(form: ClientForm): Promise<Client> {
+  const dto = await bffRequest<ClientDto>("/api/clients", {
     method: "POST",
-    body: JSON.stringify(input),
+    body: JSON.stringify(toClientPayload(form)),
   });
+
+  return toClient(dto);
 }
 
 export async function updateClient(
-  clientId: number,
-  input: Omit<Client, "id">
-): Promise<ClientsData> {
-  if (USE_MOCK || !API_URL) {
-    return updateMockClient(clientId, input);
-  }
-
-  return request<ClientsData>(
-    `/manager/clients/${clientId}`,
+  id: string,
+  form: ClientForm,
+): Promise<Client> {
+  const dto = await bffRequest<ClientDto>(
+    `/api/clients/${encodeURIComponent(id)}`,
     {
-      method: "PUT",
-      body: JSON.stringify(input),
-    }
+      method: "PATCH",
+      body: JSON.stringify(toClientPayload(form)),
+    },
   );
-}
 
-export async function deleteClient(
-  clientId: number
-): Promise<ClientsData> {
-  if (USE_MOCK || !API_URL) {
-    return deleteMockClient(clientId);
-  }
-
-  return request<ClientsData>(
-    `/manager/clients/${clientId}`,
-    {
-      method: "DELETE",
-    }
-  );
+  return toClient(dto);
 }
 
 export async function updateClientStatus(
-  clientId: number,
-  status: ClientStatus
-): Promise<ClientsData> {
-  if (USE_MOCK || !API_URL) {
-    return updateMockClientStatus(clientId, status);
-  }
-
-  return request<ClientsData>(
-    `/manager/clients/${clientId}/status`,
+  id: string,
+  status: ClientStatus,
+): Promise<Client> {
+  const dto = await bffRequest<ClientDto>(
+    `/api/clients/${encodeURIComponent(id)}`,
     {
       method: "PATCH",
-      body: JSON.stringify({ status }),
-    }
+      body: JSON.stringify({ commercial_status: status }),
+    },
   );
+
+  return toClient(dto);
 }
 
-/* ---------- DEMANDS ---------- */
-
-export async function createDemand(
-  input: Omit<ActiveDemand, "id">
-): Promise<ClientsData> {
-  if (USE_MOCK || !API_URL) {
-    return createMockDemand(input);
-  }
-
-  return request<ClientsData>("/manager/demands", {
-    method: "POST",
-    body: JSON.stringify(input),
+export async function deleteClient(id: string): Promise<void> {
+  await bffRequest<void>(`/api/clients/${encodeURIComponent(id)}`, {
+    method: "DELETE",
   });
 }
-
-export async function updateDemand(
-  demandId: number,
-  input: Omit<ActiveDemand, "id">
-): Promise<ClientsData> {
-  if (USE_MOCK || !API_URL) {
-    return updateMockDemand(demandId, input);
-  }
-
-  return request<ClientsData>(
-    `/manager/demands/${demandId}`,
-    {
-      method: "PUT",
-      body: JSON.stringify(input),
-    }
-  );
-}
-
-export async function deleteDemand(
-  demandId: number
-): Promise<ClientsData> {
-  if (USE_MOCK || !API_URL) {
-    return deleteMockDemand(demandId);
-  }
-
-  return request<ClientsData>(
-    `/manager/demands/${demandId}`,
-    {
-      method: "DELETE",
-    }
-  );
-}
-
-/* ---------- AVAILABLE PROPERTIES ---------- */
 
 export async function getAvailableProperties(): Promise<
   AvailableProperty[]
 > {
-  if (USE_MOCK || !API_URL) {
-    return getMockAvailableProperties();
-  }
-
-  return request<AvailableProperty[]>(
-    "/manager/properties?status=Disponible"
+  const rows = await bffRequest<PropertyDto[]>(
+    "/api/properties?status=available",
   );
+
+  return rows.map(toAvailableProperty);
 }

@@ -7,7 +7,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, MultiPartParser
 
 from .models import Property, PropertyMedia
-from .permissions import IsAgencyMember
+from .permissions import IsAgencyMember, IsManagerOrAdmin
 from .serializers import PropertyMediaSerializer
 
 
@@ -33,6 +33,12 @@ class PhotoBase:
 class PhotoListCreateView(PhotoBase, generics.ListCreateAPIView):
     parser_classes = [MultiPartParser, FormParser]
 
+    def get_permissions(self):
+        # Les agents peuvent consulter les photos, pas en ajouter.
+        if self.request.method == "POST":
+            return [IsManagerOrAdmin()]
+        return [IsAgencyMember()]
+
     def perform_create(self, serializer):
         prop = self.get_property()
         if prop.media.count() >= settings.MAX_PHOTOS_PER_PROPERTY:
@@ -41,6 +47,8 @@ class PhotoListCreateView(PhotoBase, generics.ListCreateAPIView):
 
 
 class PhotoDestroyView(PhotoBase, generics.DestroyAPIView):
+    permission_classes = [IsManagerOrAdmin]
+
     def perform_destroy(self, instance):
         instance.file.delete(save=False)  # supprime aussi le fichier sur le disque
         instance.delete()
