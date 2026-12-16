@@ -1,3 +1,4 @@
+
 http:
   routers:
     identity:
@@ -5,12 +6,38 @@ http:
       entryPoints: [web]
       middlewares: [identity-strip]
       service: identity
+      priority: 100
+
+    property:
+      rule: "PathPrefix(`/property`)"
+      entryPoints: [web]
+      service: property
+      priority: 90
+
+    matching:
+      rule: "PathPrefix(`/matching`)"
+      entryPoints: [web]
+      service: matching
+      priority: 90
+
   middlewares:
     identity-strip:
       stripPrefix:
-        prefixes: ["/identity"]
+        prefixes:
+          - "/identity"
+
   services:
     identity:
       loadBalancer:
         servers:
           - url: "http://host.docker.internal:8000"
+
+    property:
+      loadBalancer:
+        servers:
+          - url: "http://100.117.94.77:8001"
+
+    matching:
+      loadBalancer:
+        servers:
+          - url: "http://100.69.122.14:8002"
