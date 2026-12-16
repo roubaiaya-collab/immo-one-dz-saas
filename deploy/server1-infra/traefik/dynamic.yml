@@ -1,0 +1,16 @@
+http:
+  routers:
+    identity:
+      rule: "PathPrefix(`/identity`)"
+      entryPoints: [web]
+      middlewares: [identity-strip]
+      service: identity
+  middlewares:
+    identity-strip:
+      stripPrefix:
+        prefixes: ["/identity"]
+  services:
+    identity:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.100.33:8000"

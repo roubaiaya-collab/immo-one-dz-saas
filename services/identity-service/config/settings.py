@@ -194,3 +194,18 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
+
+# --- Surcharges pour le deploiement Docker ---
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or SECRET_KEY
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+if os.environ.get("POSTGRES_HOST"):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "HOST": os.environ["POSTGRES_HOST"],
+            "PORT": "5432",
+            "NAME": "identity",
+            "USER": "identity",
+            "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+        }
+    }

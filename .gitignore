@@ -47,3 +47,5 @@ htmlcov/
 # Temporary files
 *.tmp
 *.bak
+
+deploy/**/secrets/
