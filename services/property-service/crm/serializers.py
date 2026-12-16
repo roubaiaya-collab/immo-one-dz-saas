@@ -208,19 +208,64 @@ class VisitSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         instance = self.instance
-        if instance is None:
-            return attrs
+        if instance is not None:
+            new_status = attrs.get("status", instance.status)
+            if new_status != instance.status:
+                allowed = VISIT_STATUS_TRANSITIONS.get(instance.status, set())
+                if new_status not in allowed:
+                    raise serializers.ValidationError(
+                        {
+                            "status": (
+                                f"Transition de statut impossible : "
+                                f"{instance.status} → {new_status}."
+                            )
+                        }
+                    )
 
-        new_status = attrs.get("status", instance.status)
-        if new_status != instance.status:
-            allowed = VISIT_STATUS_TRANSITIONS.get(instance.status, set())
-            if new_status not in allowed:
-                raise serializers.ValidationError(
-                    {
-                        "status": (
-                            f"Transition de statut impossible : "
-                            f"{instance.status} → {new_status}."
-                        )
-                    }
+        scheduled_date = attrs.get(
+            "scheduled_date",
+            instance.scheduled_date if instance is not None else None,
+        )
+        scheduled_time = attrs.get(
+            "scheduled_time",
+            instance.scheduled_time if instance is not None else None,
+        )
+        status = attrs.get(
+            "status",
+            instance.status if instance is not None else Visit.Status.PENDING,
+        )
+        if (
+            scheduled_date is not None
+            and scheduled_time is not None
+            and status in (Visit.Status.PENDING, Visit.Status.CONFIRMED)
+        ):
+            agency_id = _current_agency_id(self)
+            if agency_id is None and instance is not None:
+                agency_id = instance.agency_id
+
+            request = self.context.get("request")
+            user = getattr(request, "user", None)
+            agent_id = (
+                instance.created_by_id
+                if instance is not None
+                else getattr(user, "id", None)
+            )
+            if agency_id and agent_id:
+                conflicts = Visit.objects.filter(
+                    agency_id=agency_id,
+                    created_by_id=agent_id,
+                    scheduled_date=scheduled_date,
+                    scheduled_time=scheduled_time,
+                    status__in=[
+                        Visit.Status.PENDING,
+                        Visit.Status.CONFIRMED,
+                    ],
                 )
+                if instance is not None:
+                    conflicts = conflicts.exclude(pk=instance.pk)
+                if conflicts.exists():
+                    raise serializers.ValidationError(
+                        "Conflit d'horaire : cet agent a déjà une visite prévue "
+                        "à cette date et à cette heure."
+                    )
         return attrs

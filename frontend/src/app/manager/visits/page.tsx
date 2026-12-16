@@ -401,11 +401,11 @@ export default function VisitsPage() {
     <div className="min-h-screen bg-[#FFFBE8] px-4 py-5 md:px-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-black">
+          <h1 className="text-2xl font-bold text-black">
             Visites et calendrier
           </h1>
 
-          <p className="text-[10px] text-[#687995]">
+          <p className="text-sm text-[#687995]">
             Calendrier partagé : visites, rendez-vous et relances ·{" "}
             {formatWeekLabel(weekStart)}.
           </p>
@@ -416,7 +416,7 @@ export default function VisitsPage() {
             type="button"
             onClick={openCreate}
             disabled={options.clients.length === 0}
-            className="flex items-center gap-1 rounded-full bg-[#142D56] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#203D6B] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-1 rounded-full bg-[#142D56] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#203D6B] disabled:cursor-not-allowed disabled:opacity-50"
             title={
               options.clients.length === 0
                 ? "Créez un client avant d'ajouter une visite."
@@ -469,7 +469,7 @@ export default function VisitsPage() {
               <ChevronLeft size={16} />
             </button>
 
-            <span className="text-[10px] font-semibold text-[#142D56]">
+            <span className="text-sm font-semibold text-[#142D56]">
               {formatWeekLabel(weekStart)}
             </span>
 
@@ -491,7 +491,7 @@ export default function VisitsPage() {
             {weekDays.map((day) => (
               <div
                 key={dateKey(day)}
-                className="py-3 text-center text-[9px] font-semibold text-[#142D56]"
+                className="py-3 text-center text-xs font-semibold text-[#142D56]"
               >
                 {day.toLocaleDateString("fr-FR", {
                   weekday: "short",
@@ -508,7 +508,7 @@ export default function VisitsPage() {
                   {HOURS.map((hour) => (
                     <div
                       key={hour}
-                      className="flex items-start justify-center border-b border-[#E8E8DE] pt-1 text-[8px] text-[#687995]"
+                      className="flex items-start justify-center border-b border-[#E8E8DE] pt-1 text-xs text-[#687995]"
                       style={{ height: HOUR_HEIGHT }}
                     >
                       {`${hour}:00`}
@@ -575,11 +575,11 @@ export default function VisitsPage() {
                             )}`}
                             style={{ top, height }}
                           >
-                            <span className="block text-[8px] font-semibold">
+                            <span className="block text-xs font-semibold">
                               {visit.clientName}
                             </span>
 
-                            <span className="mt-1 block text-[7px] opacity-90">
+                            <span className="mt-1 block text-xs opacity-90">
                               {visit.visitType}
                               {visit.propertyReference
                                 ? ` · ${visit.propertyReference}`
@@ -599,12 +599,12 @@ export default function VisitsPage() {
         {/* Upcoming visits */}
 
         <div className="rounded-md border border-[#E9E5D6] bg-[#F7F7ED] p-3 shadow-sm">
-          <h2 className="mb-4 text-xs font-bold text-[#142D56]">
+          <h2 className="mb-4 text-lg font-bold text-[#142D56]">
             À venir
           </h2>
 
           {nextVisits.length === 0 ? (
-            <p className="text-[9px] text-[#8993A3]">
+            <p className="text-sm text-[#8993A3]">
               Aucune visite à venir.
             </p>
           ) : (
@@ -623,16 +623,16 @@ export default function VisitsPage() {
                   />
 
                   <div>
-                    <p className="text-[9px] font-medium text-[#333333]">
+                    <p className="text-sm font-medium text-[#333333]">
                       {visit.clientName}
                     </p>
 
-                    <p className="mt-1 text-[8px] text-[#8993A3]">
+                    <p className="mt-1 text-xs text-[#8993A3]">
                       {formatDateLabel(visit.scheduledDate)} ·{" "}
                       {visit.scheduledTime}
                     </p>
 
-                    <p className="mt-0.5 text-[8px] text-[#8993A3]">
+                    <p className="mt-0.5 text-xs text-[#8993A3]">
                       {visit.visitType}
                     </p>
                   </div>
@@ -647,7 +647,7 @@ export default function VisitsPage() {
 
       <section className="mt-4 overflow-x-auto rounded-md border border-[#E9E5D6] bg-[#F7F7ED] shadow-sm">
         <div className="flex items-center justify-between border-b border-[#E8E4D4] px-4 py-3">
-          <h2 className="text-sm font-bold text-[#142D56]">
+          <h2 className="text-lg font-bold text-[#142D56]">
             Toutes les visites
           </h2>
 
@@ -656,9 +656,9 @@ export default function VisitsPage() {
           </span>
         </div>
 
-        <table className="w-full min-w-[760px] border-collapse text-xs">
+        <table className="w-full min-w-[760px] border-collapse text-sm">
           <thead>
-            <tr className="text-left text-[10px] uppercase tracking-wide text-[#7C8798]">
+            <tr className="text-left text-xs uppercase tracking-wide text-[#7C8798]">
               <th className="px-4 py-2 font-semibold">Date</th>
               <th className="px-2 py-2 font-semibold">Heure</th>
               <th className="px-2 py-2 font-semibold">Client</th>
@@ -719,7 +719,7 @@ export default function VisitsPage() {
 
                 <td className="px-2 py-3">
                   <span
-                    className={`rounded-full px-2 py-1 text-[10px] font-semibold ${statusClass(
+                    className={`rounded-full px-2 py-1 text-xs font-semibold ${statusClass(
                       visit.status,
                     )}`}
                   >

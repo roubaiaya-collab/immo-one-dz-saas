@@ -1365,6 +1365,20 @@ class AuthenticationIntegrationApiTests(APITestCase):
         self.assertEqual(response.status_code, 401)
         self.assertIn("detail", response.data)
 
+    def test_refresh_token_is_rejected(self):
+        token = issue_token(
+            agency_id=self.agency_id,
+            token_type="refresh",
+        )
+
+        response = self.client.get(
+            RECOMMENDATION_LIST_URL,
+            **self.bearer(token),
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.assertIn("detail", response.data)
+
     def test_token_with_valid_future_exp_is_accepted(self):
         token = issue_token(
             agency_id=self.agency_id,

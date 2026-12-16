@@ -11,7 +11,8 @@ import { canAccessPath, homeForRole, rolesForPath } from "@/lib/auth/roles";
 /**
  * Protection des routes côté edge. Ce n'est pas l'autorisation métier :
  * Django reste l'autorité. Ce filtre évite simplement d'afficher une page
- * d'un autre rôle et redirige les visiteurs non connectés vers /login.
+ * d'un autre rôle, expose l'accueil public et redirige les visiteurs non
+ * connectés vers /login sur les routes privées.
  */
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -26,10 +27,16 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  const isRootPage = pathname === "/";
   const isLoginPage = pathname === "/login";
+  const isRegisterPage = pathname === "/register";
 
   if (!session) {
-    if (isLoginPage) return NextResponse.next();
+    // La page d'accueil publique, la connexion et l'inscription restent
+    // accessibles aux visiteurs non connectés.
+    if (isRootPage || isLoginPage || isRegisterPage) {
+      return NextResponse.next();
+    }
 
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
@@ -42,8 +49,9 @@ export async function middleware(request: NextRequest) {
 
   const home = homeForRole(session.user.role);
 
-  // Un utilisateur connecté n'a pas besoin de la page de connexion.
-  if (isLoginPage || pathname === "/") {
+  // Un utilisateur connecté n'a pas besoin de la page d'accueil publique,
+  // de la connexion ou de l'inscription : il retrouve directement son espace.
+  if (isRootPage || isLoginPage || isRegisterPage) {
     return NextResponse.redirect(new URL(home, request.url));
   }
 

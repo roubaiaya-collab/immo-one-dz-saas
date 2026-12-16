@@ -97,12 +97,12 @@ export default function StatisticsPage() {
       {/* Page Header */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-black">
+          <h1 className="text-2xl font-bold text-black">
             Statistiques et performances
           </h1>
 
-          <p className="text-[10px] text-[#687995]">
-            Évaluation de l'activité, zones recherchées et efficacité de l'IA.
+          <p className="text-sm text-[#687995]">
+            Évaluation de l&apos;activité, zones recherchées et efficacité de l&apos;IA.
           </p>
         </div>
 
@@ -121,7 +121,7 @@ export default function StatisticsPage() {
           <button
             key={item.value}
             onClick={() => setPeriod(item.value)}
-            className={`rounded-full border px-3 py-1.5 text-[10px] transition ${
+            className={`rounded-full border px-3 py-1.5 text-xs transition ${
               period === item.value
                 ? "border-[#142D56] bg-[#142D56] text-white"
                 : "border-[#E9E5D6] bg-white text-[#142D56] hover:bg-[#F1E5C8]"
@@ -162,7 +162,7 @@ export default function StatisticsPage() {
             }`}
           >
             <p
-              className={`text-[11px] ${
+              className={`text-xs ${
                 stat.highlight ? "text-white" : "text-[#142D56]"
               }`}
             >
@@ -178,7 +178,7 @@ export default function StatisticsPage() {
             </p>
 
             <p
-              className={`text-[9px] ${
+              className={`text-xs ${
                 stat.highlight ? "text-white" : "text-[#687995]"
               }`}
             >
@@ -186,7 +186,7 @@ export default function StatisticsPage() {
             </p>
 
             <p
-              className={`mt-2 text-[9px] underline ${
+              className={`mt-2 text-xs underline ${
                 stat.highlight ? "text-white" : "text-[#AD833C]"
               }`}
             >
@@ -205,13 +205,13 @@ export default function StatisticsPage() {
     Évolution des transactions
   </h2>
 
-  <p className="mb-3 text-[11px] text-[#687995]">
+  <p className="mb-3 text-sm text-[#687995]">
     Ventes et locations conclues par mois
   </p>
 
   {data.transactions.length === 0 ? (
     <div className="flex h-[210px] items-center justify-center">
-      <p className="text-xs text-[#687995]">
+      <p className="text-sm text-[#687995]">
         Aucune transaction disponible pour cette période.
       </p>
     </div>
@@ -275,7 +275,7 @@ export default function StatisticsPage() {
                     x={leftSpace - 9}
                     y={y + 4}
                     textAnchor="end"
-                    fontSize="10"
+                    fontSize="12"
                     fill="#687995"
                   >
                     {Math.round(tick)}
@@ -326,7 +326,7 @@ export default function StatisticsPage() {
                     x={x + barWidth / 2}
                     y={y - 7}
                     textAnchor="middle"
-                    fontSize="11"
+                    fontSize="12"
                     fontWeight="600"
                     fill="#142D56"
                   >
@@ -337,7 +337,7 @@ export default function StatisticsPage() {
                     x={x + barWidth / 2}
                     y={chartHeight + 27}
                     textAnchor="middle"
-                    fontSize="10"
+                    fontSize="12"
                     fill="#687995"
                   >
                     {item.month}
@@ -362,7 +362,7 @@ export default function StatisticsPage() {
 </div>
         {/* Most Searched Zones */}
         <div className="rounded-md border border-[#E9E5D6] bg-[#F7F7ED] p-3 shadow-sm">
-          <h2 className="mb-3 text-sm font-bold text-[#142D56]">
+          <h2 className="mb-3 text-lg font-bold text-[#142D56]">
             Zones les plus recherchées
           </h2>
 
@@ -383,7 +383,7 @@ export default function StatisticsPage() {
                   }
                   className="w-full text-left"
                 >
-                  <div className="mb-1 flex justify-between text-[9px]">
+                  <div className="mb-1 flex justify-between text-xs">
                     <span className="text-[#34445A]">
                       {zone.name}
                     </span>
@@ -404,13 +404,13 @@ export default function StatisticsPage() {
             </div>
           )}
 
-          <h3 className="mb-2 mt-4 text-[10px] font-semibold text-[#142D56]">
+          <h3 className="mb-2 mt-4 text-base font-semibold text-[#142D56]">
             Types de biens demandés
           </h3>
 
           <div className="flex flex-wrap gap-1">
             {data.propertyTypes.length === 0 ? (
-              <p className="text-[9px] text-[#687995]">
+              <p className="text-sm text-[#687995]">
                 Aucune demande disponible.
               </p>
             ) : (
@@ -423,7 +423,7 @@ export default function StatisticsPage() {
                       items: type.details,
                     })
                   }
-                  className={`rounded-full px-2 py-1 text-[8px] ${type.color}`}
+                  className={`rounded-full px-2 py-1 text-xs ${type.color}`}
                 >
                   {type.name} - {type.percentage} %
                 </button>
@@ -435,7 +435,7 @@ export default function StatisticsPage() {
 
       {/* AI Recommendations */}
       <div className="rounded-md border border-[#E9E5D6] bg-[#F7F7ED] p-4 shadow-sm">
-        <h2 className="mb-3 text-sm font-bold text-[#142D56]">
+        <h2 className="mb-3 text-lg font-bold text-[#142D56]">
           Recommandations IA
         </h2>
 
@@ -447,8 +447,8 @@ export default function StatisticsPage() {
         ) : (
           <>
             <div className="mb-5">
-              <p className="mb-1 text-[10px] text-[#687995]">
-                Taux d'acceptation : {data.acceptanceRate ?? 0} %
+              <p className="mb-1 text-xs text-[#687995]">
+                Taux d&apos;acceptation : {data.acceptanceRate ?? 0} %
               </p>
 
               <div className="h-[6px] overflow-hidden rounded-full bg-[#E2E2D9]">
@@ -468,7 +468,7 @@ export default function StatisticsPage() {
                     {item.value}
                   </p>
 
-                  <p className="text-[10px] text-[#333333]">
+                  <p className="text-xs text-[#333333]">
                     {item.label}
                   </p>
                 </div>
@@ -489,7 +489,7 @@ export default function StatisticsPage() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#142D56]">
+              <h2 className="text-lg font-bold text-[#142D56]">
                 {selectedDetails.title}
               </h2>
 
@@ -502,7 +502,7 @@ export default function StatisticsPage() {
             </div>
 
             {selectedDetails.items.length === 0 ? (
-              <p className="text-xs text-[#687995]">
+              <p className="text-sm text-[#687995]">
                 Aucun détail disponible.
               </p>
             ) : (
@@ -510,7 +510,7 @@ export default function StatisticsPage() {
                 {selectedDetails.items.map((item, index) => (
                   <div
                     key={index}
-                    className="rounded-md bg-[#F7F7ED] p-3 text-xs text-[#34445A]"
+                    className="rounded-md bg-[#F7F7ED] p-3 text-sm text-[#34445A]"
                   >
                     {item}
                   </div>
@@ -520,7 +520,7 @@ export default function StatisticsPage() {
 
             <button
               onClick={() => setSelectedDetails(null)}
-              className="mt-5 w-full rounded-md bg-[#142D56] py-2 text-xs text-white"
+              className="mt-5 w-full rounded-md bg-[#142D56] py-2 text-sm text-white"
             >
               Fermer
             </button>

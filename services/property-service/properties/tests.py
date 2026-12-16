@@ -1,7 +1,5 @@
-import time
 import uuid
 import json
-import jwt
 import pytest
 import io
 
@@ -28,15 +26,10 @@ AGENCY_B = str(uuid.uuid4())
 
 
 def make_client(agency_id, role="manager"):
-    """Client authentifié par un jeton fabriqué comme le ferait identity."""
-    payload = {
-        "token_type": "access",
-        "exp": int(time.time()) + 300,
-        "user_id": str(uuid.uuid4()),
-        "role": role,
-        "agency_id": agency_id,
-    }
-    token = jwt.encode(payload, settings.JWT_SIGNING_KEY, algorithm="HS256")
+    """Client authentifié par un jeton RS256 fabriqué comme le ferait identity."""
+    from .tests_auth_support import issue_token
+
+    token = issue_token(agency_id=agency_id, role=role)
     client = APIClient()
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
     return client
@@ -63,6 +56,72 @@ def test_invalid_token_is_rejected():
     client = APIClient()
     client.credentials(HTTP_AUTHORIZATION="Bearer ceci.nest.pas.un.jeton")
     assert client.get(URL).status_code == 401
+
+
+def test_hs256_token_is_rejected():
+    import jwt
+    import time
+
+    payload = {
+        "token_type": "access",
+        "exp": int(time.time()) + 300,
+        "user_id": str(uuid.uuid4()),
+        "role": "manager",
+        "agency_id": AGENCY_A,
+    }
+    token = jwt.encode(payload, "shared-hs256-secret", algorithm="HS256")
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+
+    assert client.get(URL).status_code == 401
+
+
+def test_refresh_token_is_rejected():
+    from .tests_auth_support import issue_token
+
+    token = issue_token(agency_id=AGENCY_A, token_type="refresh")
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+
+    assert client.get(URL).status_code == 401
+
+
+def test_token_signed_with_another_key_is_rejected():
+    from .tests_auth_support import generate_key_pair, issue_token
+
+    other_private_key, _ = generate_key_pair()
+    token = issue_token(
+        agency_id=AGENCY_A,
+        private_key=other_private_key,
+    )
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+
+    assert client.get(URL).status_code == 401
+
+
+def test_shared_user_exposes_the_property_contract():
+    from rest_framework.test import APIRequestFactory
+
+    from shared.authentication import JWTAuthentication
+
+    from .tests_auth_support import issue_token
+
+    user_id = uuid.uuid4()
+    token = issue_token(agency_id=AGENCY_A, role="agent", user_id=user_id)
+
+    request = APIRequestFactory().get(
+        "/",
+        HTTP_AUTHORIZATION=f"Bearer {token}",
+    )
+    user, _ = JWTAuthentication().authenticate(request)
+
+    assert user.id == user_id
+    assert user.pk == user_id
+    assert user.role == "agent"
+    assert str(user.agency_id) == AGENCY_A
+    assert user.is_authenticated is True
+    assert user.is_active is True
 
 
 def test_super_admin_has_no_access():

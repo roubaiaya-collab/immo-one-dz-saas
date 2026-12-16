@@ -12,9 +12,16 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+import sys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Rend le paquet ``shared`` de la racine du monorepo importable, comme dans le
+# service Matching : authentification et permissions RS256 communes.
+REPO_ROOT = BASE_DIR.parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 
 # Quick-start development settings - unsuitable for production
@@ -127,15 +134,14 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Clé qui vérifie les jetons délivrés par le service identity.
-# Le nom de la variable doit être identique à celui utilisé par Identity.
-JWT_SIGNING_KEY = os.environ.get(
-    "JWT_SIGNING_KEY", "immo-one-dz-dev-signing-key-change-in-production-2026"
-)
+# Clé publique RSA qui vérifie les jetons d'accès RS256 délivrés par Identity.
+# Aucune clé privée ni secret HS256 n'est nécessaire dans ce service.
+JWT_PUBLIC_KEY = os.environ.get("JWT_PUBLIC_KEY", "")
+JWT_PUBLIC_KEY_PATH = os.environ.get("JWT_PUBLIC_KEY_PATH", "")
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "properties.authentication.AgencyJWTAuthentication",
+        "shared.authentication.JWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",

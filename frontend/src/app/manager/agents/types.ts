@@ -1,3 +1,38 @@
+export type EmployeeStatusFilter = "all" | "active" | "inactive";
+
+export interface EmployeeFilters {
+  query: string;
+  role: string;
+  status: EmployeeStatusFilter;
+}
+
+export interface ManagerEmployee {
+  id: string;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  displayName: string;
+  role: string;
+  roleLabel: string;
+  isActive: boolean;
+  dateJoined: string | null;
+}
+
+export interface ManagerEmployeesData {
+  employees: ManagerEmployee[];
+  canManage: boolean;
+}
+
+export interface EmployeeSummary {
+  total: number;
+  active: number;
+  inactive: number;
+  agents: number;
+  managers: number;
+  admins: number;
+}
+
 export interface OverviewStats {
   clientsSuivis: number;
   nouveauxProspects: number;

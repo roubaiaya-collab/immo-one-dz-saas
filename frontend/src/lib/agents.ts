@@ -1,152 +1,152 @@
- import {
-  MOCK_ACTIVITY,
-  MOCK_OVERVIEW,
-  emptyActivity,
-} from "@/app/manager/agents/mock";
-
 import type {
-  AgentActivity,
-  AgentsOverview,
-  FollowUp,
+  EmployeeFilters,
+  EmployeeSummary,
+  ManagerEmployee,
+  ManagerEmployeesData,
 } from "@/app/manager/agents/types";
 
-// MODE TEST
-// true = Mock Data
-// false = API Backend
+import { bffRequest } from "@/lib/api/bff-client";
+import type {
+  EmployeeDto,
+  ManagerEmployeesResponse,
+} from "@/lib/api/employees";
+import { ROLE_LABEL, type UserRole } from "@/lib/auth/roles";
 
-const USE_MOCK = true;
+const UNKNOWN_ROLE = "Rôle inconnu";
+const UNKNOWN_DATE = "—";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const MEMBER_SINCE_FORMATTER = new Intl.DateTimeFormat("fr-DZ", {
+  timeZone: "Africa/Algiers",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
 
-const STORAGE_KEY = "immo_one_agents_followups";
-
-function getStoredFollowUps(): FollowUp[] {
-  if (typeof window === "undefined") {
-    return MOCK_OVERVIEW.followUps;
-  }
-
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-
-    if (!stored) {
-      return MOCK_OVERVIEW.followUps;
-    }
-
-    return JSON.parse(stored) as FollowUp[];
-  } catch {
-    return MOCK_OVERVIEW.followUps;
-  }
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
 }
 
-function saveFollowUps(data: FollowUp[]) {
-  if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }
+function roleLabel(role: string): string {
+  return ROLE_LABEL[role as UserRole] ?? (role || UNKNOWN_ROLE);
 }
 
-async function request<T>(
-  path: string,
-  options?: RequestInit
-): Promise<T> {
-  if (!API_URL) {
-    throw new Error("API URL non configurée.");
-  }
+/**
+ * Une date d'adhésion est un instant ISO : elle est rendue dans le fuseau
+ * métier, jamais dans le fuseau de la machine du navigateur.
+ */
+export function formatMemberSince(value: string | null): string {
+  if (!value) return UNKNOWN_DATE;
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...options?.headers,
-    },
-    cache: "no-store",
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return UNKNOWN_DATE;
+
+  return MEMBER_SINCE_FORMATTER.format(date);
+}
+
+export function toManagerEmployee(dto: EmployeeDto): ManagerEmployee {
+  const firstName = text(dto.firstName);
+  const lastName = text(dto.lastName);
+  const username = text(dto.username);
+  const role = text(dto.role);
+
+  return {
+    id: text(dto.id),
+    username,
+    email: text(dto.email),
+    firstName,
+    lastName,
+    displayName:
+      [firstName, lastName].filter(Boolean).join(" ") ||
+      username ||
+      "Employé",
+    role,
+    roleLabel: roleLabel(role),
+    isActive: dto.isActive === true,
+    dateJoined: text(dto.dateJoined) || null,
+  };
+}
+
+export function sortEmployees(
+  employees: readonly ManagerEmployee[],
+): ManagerEmployee[] {
+  return [...employees].sort((left, right) => {
+    const byName = left.displayName.localeCompare(right.displayName, "fr", {
+      sensitivity: "base",
+    });
+    if (byName !== 0) return byName;
+
+    return left.username.localeCompare(right.username, "fr", {
+      sensitivity: "base",
+    });
   });
-
-  if (response.status === 403) {
-    throw new Error(
-      "Accès refusé. Vous devez être administrateur."
-    );
-  }
-
-  if (!response.ok) {
-    throw new Error(`Erreur API : ${response.status}`);
-  }
-
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return response.json() as Promise<T>;
 }
 
-export async function getAgentsOverview(): Promise<AgentsOverview> {
-  if (USE_MOCK) {
-    const followUps = getStoredFollowUps();
-
-    return {
-      ...MOCK_OVERVIEW,
-
-      stats: {
-        ...MOCK_OVERVIEW.stats,
-      },
-
-      agents: MOCK_OVERVIEW.agents.map((agent) => ({
-        ...agent,
-        conversion:
-          agent.visites > 0
-            ? Number(
-                (
-                  (agent.transactions / agent.visites) *
-                  100
-                ).toFixed(1)
-              )
-            : 0,
-      })),
-
-      followUps: followUps.map((item: FollowUp) => ({
-        ...item,
-      })),
-    };
-  }
-
-  return request<AgentsOverview>(
-    "/manager/agents/overview"
-  );
+function normalize(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("fr")
+    .trim();
 }
 
-export async function getAgentActivity(
-  id: string,
-  name: string
-): Promise<AgentActivity> {
-  if (USE_MOCK) {
-    return MOCK_ACTIVITY[id] ?? emptyActivity(id, name);
-  }
+export function filterEmployees(
+  employees: readonly ManagerEmployee[],
+  filters: EmployeeFilters,
+): ManagerEmployee[] {
+  const query = normalize(filters.query);
 
-  return request<AgentActivity>(
-    `/manager/agents/${id}/activity`
-  );
-}
-
-export async function completeFollowUp(
-  id: string
-): Promise<void> {
-  if (USE_MOCK) {
-    const followUps = getStoredFollowUps();
-
-    const updated = followUps.map((item: FollowUp) =>
-      item.id === id
-        ? { ...item, status: "completed" as const }
-        : item
-    );
-
-    saveFollowUps(updated);
-    return;
-  }
-
-  await request(
-    `/manager/agents/follow-ups/${id}/complete`,
-    {
-      method: "PATCH",
+  return employees.filter((employee) => {
+    if (filters.role !== "all" && employee.role !== filters.role) {
+      return false;
     }
-  );
-}                                                
+    if (filters.status === "active" && !employee.isActive) return false;
+    if (filters.status === "inactive" && employee.isActive) return false;
+    if (!query) return true;
+
+    return [employee.displayName, employee.username, employee.email].some(
+      (field) => normalize(field).includes(query),
+    );
+  });
+}
+
+export function summarizeEmployees(
+  employees: readonly ManagerEmployee[],
+): EmployeeSummary {
+  const summary: EmployeeSummary = {
+    total: employees.length,
+    active: 0,
+    inactive: 0,
+    agents: 0,
+    managers: 0,
+    admins: 0,
+  };
+
+  for (const employee of employees) {
+    if (employee.isActive) summary.active += 1;
+    else summary.inactive += 1;
+
+    if (employee.role === "agent") summary.agents += 1;
+    else if (employee.role === "manager") summary.managers += 1;
+    else if (employee.role === "admin") summary.admins += 1;
+  }
+
+  return summary;
+}
+
+/**
+ * Charge l'annuaire de l'agence via le BFF. Le jeton de session reste dans le
+ * cookie httpOnly : le navigateur ne voit jamais de jeton d'accès.
+ */
+export async function getManagerEmployees(): Promise<ManagerEmployeesData> {
+  const data = await bffRequest<ManagerEmployeesResponse>("/api/employees");
+  const rows = Array.isArray(data.employees) ? data.employees : [];
+
+  return {
+    employees: sortEmployees(
+      rows
+        .map(toManagerEmployee)
+        .filter((employee) => employee.id !== ""),
+    ),
+    canManage: data.canManage === true,
+  };
+}

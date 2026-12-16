@@ -1,6 +1,7 @@
 
 from types import SimpleNamespace
 
+import jwt
 import pytest
 from rest_framework.test import APIClient
 
@@ -10,6 +11,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 from .models import Agency, User, Payment, Plan, Subscription
+from .tests_jwt_support import TEST_PUBLIC_KEY_PEM
 
 from unittest import mock
 
@@ -329,6 +331,50 @@ def test_login_rejects_a_wrong_password_with_an_email(world):
     assert resp.status_code == 401
 
 
+def _login_tokens(world, username="admin_a"):
+    resp = APIClient().post(
+        LOGIN_URL,
+        {"username": username, "password": PASSWORD},
+        format="json",
+    )
+    assert resp.status_code == 200
+    return resp.json()["access"], resp.json()["refresh"]
+
+
+def test_access_token_is_signed_with_rs256(world):
+    access, _ = _login_tokens(world)
+    assert jwt.get_unverified_header(access)["alg"] == "RS256"
+
+    payload = jwt.decode(access, TEST_PUBLIC_KEY_PEM, algorithms=["RS256"])
+
+    assert payload["token_type"] == "access"
+    assert payload["user_id"] == str(world.admin_a.id)
+    assert payload["role"] == User.Role.ADMIN
+    assert payload["agency_id"] == str(world.agency_a.id)
+    assert payload["exp"] - payload["iat"] == 15 * 60
+
+
+def test_refresh_token_is_signed_with_rs256_and_typed_refresh(world):
+    _, refresh = _login_tokens(world)
+    assert jwt.get_unverified_header(refresh)["alg"] == "RS256"
+
+    payload = jwt.decode(refresh, TEST_PUBLIC_KEY_PEM, algorithms=["RS256"])
+
+    assert payload["token_type"] == "refresh"
+    assert payload["exp"] - payload["iat"] == 24 * 60 * 60
+
+
+def test_hs256_cannot_verify_an_access_token(world):
+    access, _ = _login_tokens(world)
+
+    with pytest.raises(jwt.InvalidTokenError):
+        jwt.decode(
+            access,
+            "immo-one-dz-dev-signing-key-change-in-production-2026",
+            algorithms=["HS256"],
+        )
+
+
 def test_me_requires_authentication(world):
     assert APIClient().get(ME_URL).status_code == 401
 
@@ -395,3 +441,217 @@ def test_seed_demo_accounts_is_repeatable_and_creates_the_three_roles(
 def test_seed_demo_accounts_requires_passwords_in_non_interactive_mode(db):
     with pytest.raises(CommandError):
         call_command("seed_demo_accounts", "--non-interactive", verbosity=0)
+
+
+AGENCIES_URL = "/api/v1/agencies/"
+
+
+def test_only_super_admin_can_list_agencies(world):
+    for user in (world.admin_a, world.manager_a, world.agent_a):
+        assert client_for(user).get(AGENCIES_URL).status_code == 403
+
+    resp = client_for(world.super_admin).get(AGENCIES_URL)
+
+    assert resp.status_code == 200
+    assert {row["id"] for row in resp.json()} == {
+        str(world.agency_a.id),
+        str(world.agency_b.id),
+    }
+
+    filtered = client_for(world.super_admin).get(
+        AGENCIES_URL, {"status": Agency.Status.SUSPENDED}
+    )
+    assert filtered.status_code == 200
+    assert filtered.json() == []
+
+
+def test_only_super_admin_can_approve_or_suspend_an_agency(world):
+    suspend_url = f"{AGENCIES_URL}{world.agency_a.id}/suspend/"
+    approve_url = f"{AGENCIES_URL}{world.agency_b.id}/approve/"
+
+    for user in (world.admin_a, world.manager_a, world.agent_a):
+        assert client_for(user).post(suspend_url).status_code == 403
+        assert client_for(user).post(approve_url).status_code == 403
+
+    client = client_for(world.super_admin)
+
+    suspended = client.post(suspend_url)
+    assert suspended.status_code == 200
+    assert suspended.json()["status"] == Agency.Status.SUSPENDED
+    world.agency_a.refresh_from_db()
+    assert world.agency_a.status == Agency.Status.SUSPENDED
+
+    approved = client.post(approve_url)
+    assert approved.status_code == 200
+    assert approved.json()["status"] == Agency.Status.ACTIVE
+    world.agency_b.refresh_from_db()
+    assert world.agency_b.status == Agency.Status.ACTIVE
+
+
+REGISTER_URL = "/api/v1/agencies/register/"
+
+
+def registration_body(**overrides):
+    body = {
+        "agency_name": "Agence Nouvelle",
+        "agency_address": "1 rue des Oliviers, Alger",
+        "agency_phone": "0551 11 11 11",
+        "agency_email": "contact@agence-nouvelle.dz",
+        "admin_username": "nouvelle_admin",
+        "admin_email": "nouvelle.admin@test.dz",
+        "admin_password": PASSWORD,
+    }
+    body.update(overrides)
+    return body
+
+
+def test_public_registration_creates_a_pending_agency_and_its_admin(world):
+    response = APIClient().post(REGISTER_URL, registration_body(), format="json")
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["status"] == Agency.Status.PENDING
+    assert "access" not in body and "refresh" not in body
+
+    agency = Agency.objects.get(id=body["id"])
+    assert agency.status == Agency.Status.PENDING
+    assert agency.name == "Agence Nouvelle"
+
+    admin = User.objects.get(username="nouvelle_admin")
+    assert admin.role == User.Role.ADMIN
+    assert admin.agency_id == agency.id
+    assert admin.email == "nouvelle.admin@test.dz"
+    assert admin.check_password(PASSWORD)
+    assert not admin.is_staff and not admin.is_superuser
+
+    # Une agence en attente ne peut pas encore se connecter.
+    pending_login = APIClient().post(
+        LOGIN_URL,
+        {"username": admin.email, "password": PASSWORD},
+        format="json",
+    )
+    assert pending_login.status_code == 401
+
+    approved = client_for(world.super_admin).post(
+        f"{AGENCIES_URL}{agency.id}/approve/"
+    )
+    assert approved.status_code == 200
+    assert approved.json()["status"] == Agency.Status.ACTIVE
+
+    by_username = APIClient().post(
+        LOGIN_URL,
+        {"username": admin.username, "password": PASSWORD},
+        format="json",
+    )
+    assert by_username.status_code == 200, by_username.json()
+
+    active_login = APIClient().post(
+        LOGIN_URL,
+        {"username": admin.email, "password": PASSWORD},
+        format="json",
+    )
+    assert active_login.status_code == 200, active_login.json()
+
+
+def test_public_registration_ignores_privileged_fields(world):
+    response = APIClient().post(
+        REGISTER_URL,
+        registration_body(
+            role=User.Role.SUPER_ADMIN,
+            status=Agency.Status.ACTIVE,
+            is_staff=True,
+            is_superuser=True,
+            agency=str(world.agency_a.id),
+        ),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.json()["status"] == Agency.Status.PENDING
+
+    admin = User.objects.get(username="nouvelle_admin")
+    assert admin.role == User.Role.ADMIN
+    assert admin.agency_id != world.agency_a.id
+    assert admin.agency.status == Agency.Status.PENDING
+    assert not admin.is_staff and not admin.is_superuser
+
+
+def test_public_registration_enforces_unique_credentials(world):
+    first = APIClient().post(REGISTER_URL, registration_body(), format="json")
+    assert first.status_code == 201
+
+    duplicate_username = APIClient().post(
+        REGISTER_URL,
+        registration_body(admin_email="autre.admin@test.dz"),
+        format="json",
+    )
+    assert duplicate_username.status_code == 400
+    assert "admin_username" in duplicate_username.json()
+
+    duplicate_email = APIClient().post(
+        REGISTER_URL,
+        registration_body(admin_username="autre_admin"),
+        format="json",
+    )
+    assert duplicate_email.status_code == 400
+    assert "admin_email" in duplicate_email.json()
+
+
+def test_public_registration_rejects_missing_or_invalid_fields(world):
+    missing = APIClient().post(
+        REGISTER_URL,
+        {"agency_name": "Agence Incomplete"},
+        format="json",
+    )
+    assert missing.status_code == 400
+    body = missing.json()
+    assert "admin_username" in body
+    assert "admin_email" in body
+    assert "admin_password" in body
+    assert Agency.objects.filter(name="Agence Incomplete").exists() is False
+
+    invalid_email = APIClient().post(
+        REGISTER_URL,
+        registration_body(admin_email="pas-un-email"),
+        format="json",
+    )
+    assert invalid_email.status_code == 400
+    assert "admin_email" in invalid_email.json()
+
+
+def test_subscription_exposes_start_date_and_stays_agency_scoped(world, plans):
+    pay(client_for(world.admin_a), "pro", "success")
+
+    own = client_for(world.admin_a).get("/api/v1/subscription/").json()
+    assert own["subscribed"] is True
+    assert own["started_at"] is not None
+    assert own["ends_at"] is not None
+
+    other = client_for(world.admin_b).get("/api/v1/subscription/").json()
+    assert other["subscribed"] is False
+    assert other["started_at"] is None
+    assert other["ends_at"] is None
+    assert other["plan"]["code"] == "starter"
+
+
+def test_super_admin_can_read_a_real_agency_subscription(world, plans):
+    pay(client_for(world.admin_a), "pro", "success")
+    url = f"{AGENCIES_URL}{world.agency_a.id}/subscription/"
+
+    for user in (world.admin_a, world.manager_a, world.agent_a):
+        assert client_for(user).get(url).status_code == 403
+
+    resp = client_for(world.super_admin).get(url)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["subscribed"] is True
+    assert body["plan"]["code"] == "pro"
+    assert body["started_at"] and body["ends_at"]
+
+    # Sans abonnement, aucune donnée n'est inventée.
+    empty = client_for(world.super_admin).get(
+        f"{AGENCIES_URL}{world.agency_b.id}/subscription/"
+    )
+    assert empty.status_code == 200
+    assert empty.json()["subscribed"] is False
+    assert empty.json()["plan"] is None

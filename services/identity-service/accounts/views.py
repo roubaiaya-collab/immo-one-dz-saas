@@ -98,6 +98,23 @@ class AgencyViewSet(viewsets.ReadOnlyModelViewSet):
     def suspend(self, request, pk=None):
         return self._set_status(Agency.Status.SUSPENDED)
 
+    @action(detail=True, methods=["get"])
+    def subscription(self, request, pk=None):
+        """Abonnement réel de l'agence, lisible par le super administrateur."""
+        agency = self.get_object()
+        subscription = current_subscription(agency)
+        return Response(
+            {
+                "subscribed": subscription is not None,
+                "plan": PlanSerializer(subscription.plan).data
+                if subscription
+                else None,
+                "started_at": subscription.started_at if subscription else None,
+                "ends_at": subscription.ends_at if subscription else None,
+                "active_agents": active_agents_count(agency),
+            }
+        )
+
 
 
 class EmployeeViewSet(viewsets.ModelViewSet):
@@ -166,6 +183,7 @@ class SubscriptionView(APIView):
             {
                 "plan": PlanSerializer(plan).data if plan else None,
                 "subscribed": subscription is not None,
+                "started_at": subscription.started_at if subscription else None,
                 "ends_at": subscription.ends_at if subscription else None,
                 "active_agents": active_agents_count(agency),
             }

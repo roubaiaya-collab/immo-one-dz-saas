@@ -1,17 +1,34 @@
-export type EmployeeRole = "Manager" | "Agent";
+import type { EmployeeDto } from "@/lib/api/employees";
 
-export type EmployeeStatus = "Actif" | "Inactif";
+export type { EmployeeDto };
 
-export interface Employee {
-  id: number;
-  name: string;
+/** Rôles proposés à la création et à la modification d'un employé. */
+export type EditableRole = "manager" | "agent";
+
+export type EmployeeFormRole = EditableRole | "admin";
+
+export type EmployeeRoleFilter = "all" | EditableRole;
+
+/** Ligne prête à l'affichage dans le tableau de gestion des employés. */
+export interface EmployeeRow {
+  id: string;
+  username: string;
+  displayName: string;
   email: string;
-  role: EmployeeRole;
-  status: EmployeeStatus;
+  role: string;
+  roleLabel: string;
+  isActive: boolean;
+  statusLabel: string;
+  dateJoined: string | null;
 }
 
 export interface EmployeeForm {
-  name: string;
+  username: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  role: EmployeeRole;
+  role: EmployeeFormRole;
+  password: string;
 }
+
+export type EmployeeFieldErrors = Record<string, string[]>;

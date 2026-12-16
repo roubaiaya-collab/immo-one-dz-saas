@@ -191,15 +191,15 @@ export default function ManagerDashboardPage() {
 
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-[19px] leading-tight font-bold">
+          <h1 className="text-2xl leading-tight font-bold">
             Tableau de bord Manager
           </h1>
-          <p className="mt-[3px] text-[7px] text-[#555]">
+          <p className="mt-[3px] text-sm text-[#555]">
             Supervisez les opérations, les employés, les performances et les rapports de l’agence.
           </p>
         </div>
 
-        <span className="rounded-full bg-[#122954] px-[18px] py-[5px] text-[9px] font-medium text-white">
+        <span className="rounded-full bg-[#122954] px-[18px] py-[5px] text-xs font-medium text-white">
           Manager
         </span>
       </div>
@@ -233,11 +233,11 @@ export default function ManagerDashboardPage() {
                 key={label}
                 className="relative rounded-[8px] bg-[#AD833C] px-3 py-[10px] text-white shadow-[0_2px_5px_rgba(0,0,0,0.12)]"
               >
-                <p className="text-[8px]">{label}</p>
-                <p className="mt-1 text-[22px] leading-none font-bold">
+                <p className="text-xs">{label}</p>
+                <p className="mt-1 text-2xl leading-none font-bold">
                   {value}
                 </p>
-                <p className="mt-[5px] text-[7px] opacity-90">{sub}</p>
+                <p className="mt-[5px] text-xs opacity-90">{sub}</p>
                 <Icon size={13} className="absolute top-[10px] right-3" />
               </div>
             ))}
@@ -251,11 +251,11 @@ export default function ManagerDashboardPage() {
                 key={label}
                 className="rounded-[6px] border-l-[3px] border-[#AD833C] bg-[#F6F7EC] px-[9px] py-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.15)]"
               >
-                <p className="text-[7px]">{label}</p>
-                <p className="text-[17px] leading-tight font-bold">
+                <p className="text-xs">{label}</p>
+                <p className="text-2xl leading-tight font-bold">
                   {value}
                 </p>
-                <p className="text-[6px] text-[#555]">{sub}</p>
+                <p className="text-xs text-[#555]">{sub}</p>
               </div>
             ))}
           </div>
@@ -266,20 +266,20 @@ export default function ManagerDashboardPage() {
 
             <section className={`${card} p-3`}>
               <div className="flex items-start justify-between">
-                <h2 className="text-[10px] font-bold">
+                <h2 className="text-lg font-bold">
                   Évolution des transactions
                 </h2>
-                <p className="text-[6px] text-[#555]">
+                <p className="text-xs text-[#555]">
                   Total sur {data.months.length} mois · {data.totalTransactions} transactions
                 </p>
               </div>
 
-              <p className="mb-2 text-[6px] text-[#555]">
+              <p className="mb-2 text-sm text-[#555]">
                 Ventes et locations conclues par mois
               </p>
 
               <div className="flex h-[130px] gap-2">
-                <div className="flex flex-col justify-between pb-[18px] text-[6px] text-[#555]">
+                <div className="flex flex-col justify-between pb-[18px] text-xs text-[#555]">
                   {ticks.map((n) => (
                     <span key={n}>{n}</span>
                   ))}
@@ -291,7 +291,7 @@ export default function ManagerDashboardPage() {
                       key={m.label}
                       className="flex h-full flex-1 flex-col items-center justify-end"
                     >
-                      <span className="mb-[2px] text-[6px]">
+                      <span className="mb-[2px] text-xs">
                         {m.value}
                       </span>
 
@@ -306,7 +306,7 @@ export default function ManagerDashboardPage() {
                         }}
                       />
 
-                      <span className="mt-[3px] text-[6px] text-[#555]">
+                      <span className="mt-[3px] text-xs text-[#555]">
                         {m.label}
                       </span>
                     </div>
@@ -316,18 +316,18 @@ export default function ManagerDashboardPage() {
             </section>
 
             <section className={`${card} p-3`}>
-              <h2 className="text-[10px] font-bold">
+              <h2 className="text-lg font-bold">
                 Demande du marché
               </h2>
 
-              <p className="mb-2 text-[6px] text-[#555]">
+              <p className="mb-2 text-sm text-[#555]">
                 Zones géographiques les plus recherchées
               </p>
 
               <div className="flex flex-col gap-[7px]">
                 {data.zones.map((z, i) => (
                   <div key={z.name}>
-                    <div className="mb-[2px] flex justify-between text-[7px]">
+                    <div className="mb-[2px] flex justify-between text-xs">
                       <span>{z.name}</span>
                       <span>{z.percent} %</span>
                     </div>
@@ -344,7 +344,7 @@ export default function ManagerDashboardPage() {
                 ))}
               </div>
 
-              <p className="mt-3 mb-1 text-[7px]">
+              <p className="mt-3 mb-1 text-base">
                 Types de biens les plus demandés
               </p>
 
@@ -352,7 +352,7 @@ export default function ManagerDashboardPage() {
                 {data.propertyTypes.map((t) => (
                   <span
                     key={t.label}
-                    className="rounded-full bg-[#EADFC3] px-2 py-[3px] text-[6px]"
+                    className="rounded-full bg-[#EADFC3] px-2 py-[3px] text-xs"
                   >
                     {t.label} · {t.percent} %
                   </span>
@@ -368,17 +368,17 @@ export default function ManagerDashboardPage() {
 
             <section className={`${card} overflow-x-auto p-3`}>
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-[10px] font-bold">
+                <h2 className="text-lg font-bold">
                   Suivi des agents
                 </h2>
-                <span className="text-[6px] text-[#555]">
+                <span className="text-xs text-[#555]">
                   Ce mois
                 </span>
               </div>
 
-              <table className="w-full min-w-[420px] border-collapse text-[7px]">
+              <table className="w-full min-w-[420px] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[#E6E6E6] text-left text-[#555]">
+                  <tr className="border-b border-[#E6E6E6] text-left text-xs text-[#555]">
                     <th className="py-1 font-normal">Agent</th>
                     <th className="py-1 font-normal">Clients suivis</th>
                     <th className="py-1 font-normal">Biens gérés</th>
@@ -402,7 +402,7 @@ export default function ManagerDashboardPage() {
                       <td>{a.transactions}</td>
                       <td>
                         <span
-                          className={`rounded-full px-2 py-[2px] ${conversionClass(
+                          className={`rounded-full px-2 py-[2px] text-xs ${conversionClass(
                             a.conversion
                           )}`}
                         >
@@ -425,7 +425,7 @@ export default function ManagerDashboardPage() {
             </section>
 
             <section className={`${card} p-3`}>
-              <h2 className="mb-2 text-[10px] font-bold">
+              <h2 className="mb-2 text-lg font-bold">
                 Rapports
               </h2>
 
@@ -436,10 +436,10 @@ export default function ManagerDashboardPage() {
                     className="flex items-center justify-between gap-2"
                   >
                     <div>
-                      <p className="text-[7px] font-medium">
+                      <p className="text-sm font-medium">
                         {r.title}
                       </p>
-                      <p className="text-[5.5px] text-[#555]">
+                      <p className="text-xs text-[#555]">
                         {r.meta}
                       </p>
                     </div>
@@ -449,7 +449,7 @@ export default function ManagerDashboardPage() {
                     <button
                       type="button"
                       onClick={() => exportReport(r, data)}
-                      className="cursor-pointer rounded-full bg-[#122954] px-3 py-[4px] text-[7px] text-white transition hover:bg-[#AD833C]"
+                      className="cursor-pointer rounded-full bg-[#122954] px-3 py-[4px] text-sm text-white transition hover:bg-[#AD833C]"
                     >
                       Exporter
                     </button>
@@ -457,7 +457,7 @@ export default function ManagerDashboardPage() {
                 ))}
 
                 {data.reports.length === 0 && (
-                  <li className="text-[7px] text-[#555]">
+                  <li className="text-sm text-[#555]">
                     Aucun rapport.
                   </li>
                 )}
@@ -465,7 +465,7 @@ export default function ManagerDashboardPage() {
 
               <a
                 href="/manager/reports"
-                className="mt-3 inline-block text-[7px] text-[#2F6FD0] hover:underline"
+                className="mt-3 inline-block text-sm text-[#2F6FD0] hover:underline"
               >
                 Voir tous les rapports
               </a>

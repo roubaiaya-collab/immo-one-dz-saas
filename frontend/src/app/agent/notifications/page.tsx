@@ -452,7 +452,7 @@ export default function AgentNotificationsPage() {
                 </h3>
 
                 <p className="mt-2 max-w-sm text-sm leading-6 text-[#8994A8]">
-                  Il n'y a aucune notification dans cette catégorie pour le moment.
+                  Il n&apos;y a aucune notification dans cette catégorie pour le moment.
                 </p>
 
                 {filter !== "Toutes" && (

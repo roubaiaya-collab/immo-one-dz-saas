@@ -9,6 +9,7 @@ import {
   Sparkles,
   CalendarDays,
   Bell,
+  BellRing,
   CircleUserRound,
   Search,
   UserCircle,
@@ -45,6 +46,11 @@ const navigation = [
     label: "Calendrier & visites",
     href: "/agent/calendar",
     icon: CalendarDays,
+  },
+  {
+    label: "Relances & suivi",
+    href: "/agent/follow-ups",
+    icon: BellRing,
   },
   {
     label: "Notifications",

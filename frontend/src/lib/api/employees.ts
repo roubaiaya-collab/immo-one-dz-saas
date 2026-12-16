@@ -1,36 +1,76 @@
-import { MOCK_EMPLOYEES } from "@/app/admin/employees/mock";
-import type { Employee } from "@/app/admin/employees/types";
+import { bffRequest } from "@/lib/api/bff-client";
 
-const USE_MOCK = true;
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-async function request<T>(
-  path: string,
-  options?: RequestInit
-): Promise<T> {
-  if (!API_URL) {
-    throw new Error("API URL non configurée.");
-  }
-
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-    },
-    ...options,
-  });
-
-  if (!response.ok) {
-    throw new Error(`Erreur ${response.status}`);
-  }
-
-  return response.json() as Promise<T>;
+/**
+ * Client navigateur des employés : passe exclusivement par le BFF Next.js
+ * (même origine, cookie httpOnly). Le jeton Identity n'est jamais manipulé ici.
+ */
+export interface EmployeeDto {
+  id: string;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  displayName: string;
+  role: string;
+  isActive: boolean;
+  dateJoined: string | null;
 }
 
-export async function getEmployees(): Promise<Employee[]> {
-  if (USE_MOCK || !API_URL) {
-    return MOCK_EMPLOYEES;
-  }
+export interface ManagerEmployeesResponse {
+  employees: EmployeeDto[];
+  canManage: boolean;
+}
 
-  return request<Employee[]>("/admin/employees");
+export interface EmployeeCreatePayload {
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role: string;
+  password: string;
+}
+
+export type EmployeeUpdatePayload = Partial<
+  Pick<EmployeeCreatePayload, "email" | "first_name" | "last_name" | "role">
+>;
+
+export async function listEmployees(): Promise<ManagerEmployeesResponse> {
+  const data = await bffRequest<ManagerEmployeesResponse>("/api/employees");
+  return {
+    employees: Array.isArray(data.employees) ? data.employees : [],
+    canManage: data.canManage === true,
+  };
+}
+
+export async function createEmployee(
+  payload: EmployeeCreatePayload,
+): Promise<EmployeeDto> {
+  return bffRequest<EmployeeDto>("/api/employees", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateEmployee(
+  id: string,
+  payload: EmployeeUpdatePayload,
+): Promise<EmployeeDto> {
+  return bffRequest<EmployeeDto>(
+    `/api/employees/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function setEmployeeActive(
+  id: string,
+  active: boolean,
+): Promise<EmployeeDto> {
+  const action = active ? "activate" : "deactivate";
+  return bffRequest<EmployeeDto>(
+    `/api/employees/${encodeURIComponent(id)}/${action}`,
+    { method: "POST" },
+  );
 }

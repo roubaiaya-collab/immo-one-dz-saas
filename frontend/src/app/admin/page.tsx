@@ -90,7 +90,7 @@ export default function AdminDashboard() {
         </h1>
 
         <p className="mt-2 text-sm text-gray-500">
-          Bienvenue dans votre espace d'administration.
+          Bienvenue dans votre espace d&apos;administration.
         </p>
       </div>
 
@@ -182,7 +182,7 @@ export default function AdminDashboard() {
                   </h2>
 
                   <p className="mt-1 text-sm text-gray-500">
-                    Évolution des activités durant l'année
+                    Évolution des activités durant l&apos;année
                   </p>
                 </div>
 
@@ -233,7 +233,7 @@ export default function AdminDashboard() {
               </h2>
 
               <p className="mt-1 text-sm text-gray-500">
-                État général de l'agence
+                État général de l&apos;agence
               </p>
 
               <div className="mt-7 space-y-6">

@@ -232,7 +232,7 @@ export default function AgencyProfilePage() {
 
           <div>
             <label className={labelClass}>
-              Nom de l'agence
+              Nom de l&apos;agence
             </label>
 
             <input

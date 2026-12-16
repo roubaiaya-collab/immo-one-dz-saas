@@ -27,6 +27,19 @@ export interface IdentityEmployee {
   last_name: string;
   role: string;
   is_active: boolean;
+  date_joined?: string;
+}
+
+export type IdentityAgencyStatus = "pending" | "active" | "suspended";
+
+export interface IdentityAgency {
+  id: string;
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+  status: string;
+  created_at: string;
 }
 
 export class IdentityError extends Error {
@@ -170,11 +183,496 @@ export async function fetchAgencyEmployees(
   if (!response.ok) {
     throw new IdentityError(
       "L'annuaire des employés est indisponible.",
-      response.status === 403 ? 403 : 503,
+      response.status === 401
+        ? 401
+        : response.status === 403
+          ? 403
+          : 503,
     );
   }
 
   return Array.isArray(data) ? (data as IdentityEmployee[]) : [];
+}
+
+export interface IdentityEmployeeCreatePayload {
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role: string;
+  password: string;
+}
+
+export type IdentityEmployeeUpdatePayload = Partial<
+  Pick<IdentityEmployee, "email" | "first_name" | "last_name" | "role">
+>;
+
+function employeeWriteError(
+  response: Response,
+  data: unknown,
+  fallback: string,
+): IdentityError {
+  if (response.status === 400) {
+    return new IdentityValidationError(
+      upstreamMessage(data, fallback),
+      fieldErrors(data),
+    );
+  }
+
+  return new IdentityError(
+    fallback,
+    response.status === 401
+      ? 401
+      : response.status === 403
+        ? 403
+        : response.status === 404
+          ? 404
+          : 503,
+  );
+}
+
+/**
+ * Création d'un employé via Identity. L'agence n'est jamais transmise : elle
+ * découle du jeton de l'administrateur porteur de la requête.
+ */
+export async function createEmployee(
+  accessToken: string,
+  payload: IdentityEmployeeCreatePayload,
+): Promise<IdentityEmployee> {
+  const { response, data } = await identityFetch("/api/v1/employees/", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw employeeWriteError(
+      response,
+      data,
+      "La création de l'employé a échoué.",
+    );
+  }
+
+  return data as IdentityEmployee;
+}
+
+export async function updateEmployee(
+  accessToken: string,
+  id: string,
+  payload: IdentityEmployeeUpdatePayload,
+): Promise<IdentityEmployee> {
+  const { response, data } = await identityFetch(
+    `/api/v1/employees/${encodeURIComponent(id)}/`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+
+  if (!response.ok) {
+    throw employeeWriteError(
+      response,
+      data,
+      "La modification de l'employé a échoué.",
+    );
+  }
+
+  return data as IdentityEmployee;
+}
+
+export async function setEmployeeActive(
+  accessToken: string,
+  id: string,
+  active: boolean,
+): Promise<IdentityEmployee> {
+  const action = active ? "activate" : "deactivate";
+  const { response, data } = await identityFetch(
+    `/api/v1/employees/${encodeURIComponent(id)}/${action}/`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+
+  if (!response.ok) {
+    throw employeeWriteError(
+      response,
+      data,
+      "La mise à jour du statut de l'employé a échoué.",
+    );
+  }
+
+  return data as IdentityEmployee;
+}
+
+/**
+ * Annuaire des agences de la plateforme. Réservé au super administrateur
+ * côté Identity (`IsSuperAdmin`) ; le BFF ne fait que relayer.
+ */
+export async function fetchAgencies(
+  accessToken: string,
+  status?: string,
+): Promise<IdentityAgency[]> {
+  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+  const { response, data } = await identityFetch(
+    `/api/v1/agencies/${query}`,
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+
+  if (!response.ok) {
+    throw new IdentityError(
+      "L'annuaire des agences est indisponible.",
+      response.status === 401
+        ? 401
+        : response.status === 403
+          ? 403
+          : 503,
+    );
+  }
+
+  if (Array.isArray(data)) {
+    return data as IdentityAgency[];
+  }
+
+  const results =
+    data && typeof data === "object" && "results" in data
+      ? (data as { results?: unknown }).results
+      : null;
+
+  return Array.isArray(results) ? (results as IdentityAgency[]) : [];
+}
+
+/** Approuve (ou réactive) ou suspend une agence via son action Identity. */
+export async function setAgencyStatus(
+  accessToken: string,
+  id: string,
+  action: "approve" | "suspend",
+): Promise<IdentityAgency> {
+  const { response, data } = await identityFetch(
+    `/api/v1/agencies/${encodeURIComponent(id)}/${action}/`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+
+  if (!response.ok) {
+    throw new IdentityError(
+      "La mise à jour de l'agence a échoué.",
+      response.status === 401
+        ? 401
+        : response.status === 403
+          ? 403
+          : response.status === 404
+            ? 404
+            : 503,
+    );
+  }
+
+  return data as IdentityAgency;
+}
+
+export interface IdentityPlan {
+  id: string;
+  code: string;
+  name: string;
+  price: string;
+  max_agents: number;
+  max_properties: number;
+}
+
+export interface IdentitySubscription {
+  plan: IdentityPlan | null;
+  subscribed: boolean;
+  started_at?: string | null;
+  ends_at?: string | null;
+  active_agents: number;
+}
+
+export type IdentityPaymentStatus = "pending" | "paid" | "failed";
+
+export interface IdentityPayment {
+  id: string;
+  plan: string;
+  plan_name: string;
+  amount: string;
+  status: string;
+  provider: string;
+  invoice_number: string;
+  created_at: string;
+  paid_at: string | null;
+}
+
+function upstreamMessage(data: unknown, fallback: string): string {
+  if (Array.isArray(data)) {
+    const messages = data.filter(
+      (item): item is string =>
+        typeof item === "string" && item.trim() !== "",
+    );
+    if (messages.length > 0) return messages.join(" ");
+  }
+  if (data && typeof data === "object" && !Array.isArray(data)) {
+    const detail = (data as { detail?: unknown }).detail;
+    if (typeof detail === "string" && detail.trim()) return detail;
+  }
+  return fallback;
+}
+
+function subscriptionError(
+  response: Response,
+  data: unknown,
+  fallback: string,
+): IdentityError {
+  if (response.status === 400) {
+    return new IdentityError(upstreamMessage(data, fallback), 400);
+  }
+  return new IdentityError(
+    fallback,
+    response.status === 401
+      ? 401
+      : response.status === 403
+        ? 403
+        : response.status === 404
+          ? 404
+          : 503,
+  );
+}
+
+function listResults<T>(data: unknown): T[] {
+  if (Array.isArray(data)) return data as T[];
+
+  const results =
+    data && typeof data === "object" && "results" in data
+      ? (data as { results?: unknown }).results
+      : null;
+
+  return Array.isArray(results) ? (results as T[]) : [];
+}
+
+/** Abonnement de l'agence du porteur du jeton (jamais une autre agence). */
+export async function fetchSubscription(
+  accessToken: string,
+): Promise<IdentitySubscription> {
+  const { response, data } = await identityFetch("/api/v1/subscription/", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (!response.ok) {
+    throw subscriptionError(
+      response,
+      data,
+      "Les informations d'abonnement sont indisponibles.",
+    );
+  }
+
+  return data as IdentitySubscription;
+}
+
+export async function fetchPlans(
+  accessToken: string,
+): Promise<IdentityPlan[]> {
+  const { response, data } = await identityFetch("/api/v1/plans/", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (!response.ok) {
+    throw subscriptionError(
+      response,
+      data,
+      "La liste des forfaits est indisponible.",
+    );
+  }
+
+  return listResults<IdentityPlan>(data);
+}
+
+/** Paiements de l'agence (identifiants et montants réels, paiement simulé). */
+export async function fetchPayments(
+  accessToken: string,
+): Promise<IdentityPayment[]> {
+  const { response, data } = await identityFetch("/api/v1/payments/", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (!response.ok) {
+    throw subscriptionError(
+      response,
+      data,
+      "L'historique des paiements est indisponible.",
+    );
+  }
+
+  return listResults<IdentityPayment>(data);
+}
+
+export async function createPayment(
+  accessToken: string,
+  planCode: string,
+): Promise<IdentityPayment> {
+  const { response, data } = await identityFetch("/api/v1/payments/", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ plan: planCode }),
+  });
+
+  if (!response.ok) {
+    throw subscriptionError(
+      response,
+      data,
+      "La demande de forfait est refusée.",
+    );
+  }
+
+  return data as IdentityPayment;
+}
+
+export async function simulatePayment(
+  accessToken: string,
+  id: string,
+  result: "success" | "failure",
+): Promise<IdentityPayment> {
+  const { response, data } = await identityFetch(
+    `/api/v1/payments/${encodeURIComponent(id)}/simulate/`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ result }),
+    },
+  );
+
+  if (!response.ok) {
+    throw subscriptionError(
+      response,
+      data,
+      "Le paiement n'a pas pu être finalisé.",
+    );
+  }
+
+  return data as IdentityPayment;
+}
+
+/** Abonnement réel d'une agence, réservé au super administrateur. */
+export async function fetchAgencySubscription(
+  accessToken: string,
+  id: string,
+): Promise<IdentitySubscription> {
+  const { response, data } = await identityFetch(
+    `/api/v1/agencies/${encodeURIComponent(id)}/subscription/`,
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+
+  if (!response.ok) {
+    throw subscriptionError(
+      response,
+      data,
+      "L'abonnement de l'agence est indisponible.",
+    );
+  }
+
+  return data as IdentitySubscription;
+}
+
+export interface AgencyRegistrationPayload {
+  agency_name: string;
+  agency_address?: string;
+  agency_phone?: string;
+  agency_email?: string;
+  admin_username: string;
+  admin_email: string;
+  admin_password: string;
+}
+
+export class IdentityValidationError extends IdentityError {
+  readonly fields: Record<string, string[]>;
+
+  constructor(message: string, fields: Record<string, string[]>) {
+    super(message, 400);
+    this.name = "IdentityValidationError";
+    this.fields = fields;
+  }
+}
+
+function fieldErrors(
+  data: unknown,
+): Record<string, string[]> {
+  const fields: Record<string, string[]> = {};
+
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return fields;
+  }
+
+  for (const [key, value] of Object.entries(data)) {
+    if (key === "detail") continue;
+
+    if (Array.isArray(value)) {
+      const messages = value.filter(
+        (item): item is string =>
+          typeof item === "string" && item.trim() !== "",
+      );
+      if (messages.length > 0) fields[key] = messages;
+    } else if (typeof value === "string" && value.trim()) {
+      fields[key] = [value];
+    }
+  }
+
+  return fields;
+}
+
+/**
+ * Inscription publique d'une agence. Identity crée toujours l'agence en
+ * attente et son administrateur ; aucun rôle ni statut n'est transmis.
+ */
+export async function registerAgency(
+  payload: AgencyRegistrationPayload,
+): Promise<IdentityAgency> {
+  const { response, data } = await identityFetch(
+    "/api/v1/agencies/register/",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+
+  if (response.status === 400) {
+    const fields = fieldErrors(data);
+
+    throw new IdentityValidationError(
+      "Certaines informations sont invalides.",
+      fields,
+    );
+  }
+
+  if (!response.ok) {
+    throw new IdentityError(
+      "L'inscription est temporairement indisponible.",
+      response.status === 429 ? 429 : 503,
+    );
+  }
+
+  return data as IdentityAgency;
 }
 
 function readAccessToken(data: unknown): string | null {

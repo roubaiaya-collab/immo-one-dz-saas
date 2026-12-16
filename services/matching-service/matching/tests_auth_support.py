@@ -47,6 +47,7 @@ def issue_token(
     payload = {
         "user_id": str(user_id or uuid.uuid4()),
         "role": role,
+        "token_type": "access",
     }
 
     if agency_id is not None:

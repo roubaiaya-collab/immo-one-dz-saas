@@ -10,7 +10,7 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const session = await requireRole(["super_admin", "admin"]);
+  const session = await requireRole(["admin"]);
 
   return (
     <div className="min-h-screen bg-[#F7F8FA]">

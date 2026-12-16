@@ -12,6 +12,29 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/**
+ * Palette publique de la page d'accueil.
+ *
+ * Ajout strictement additif : aucun sélecteur ni variable existant n'est
+ * modifié. Ces jetons ne génèrent que des utilitaires (bg-brand, text-muted,
+ * border-line…), utilisés uniquement par les composants sous `.landing-root`.
+ */
+@theme {
+  --color-brand: #142b52;
+  --color-brand-soft: #1b3765;
+  --color-brand-ink: #10264a;
+  --color-accent: #b99a58;
+  --color-accent-ink: #8f7034;
+  --color-accent-light: #e7d9b8;
+  --color-accent-soft: #efe6cf;
+  --color-surface: #f8f8ed;
+  --color-surface-2: #f2f3e7;
+  --color-surface-card: #fbfbf3;
+  --color-ink: #142b52;
+  --color-muted: #6f7580;
+  --color-line: #e5e5d9;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;

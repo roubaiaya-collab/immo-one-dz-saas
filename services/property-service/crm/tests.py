@@ -1,10 +1,7 @@
-import time
 import uuid
 from datetime import date, time as datetime_time
 
-import jwt
 import pytest
-from django.conf import settings
 from rest_framework.test import APIClient
 
 from properties.models import Property
@@ -24,15 +21,10 @@ AGENCY_B = str(uuid.uuid4())
 
 def auth(agency_id, role="manager", user_id=None):
     """Retourne un client API et l'identifiant utilisateur du jeton."""
+    from properties.tests_auth_support import issue_token
+
     user_id = user_id or str(uuid.uuid4())
-    payload = {
-        "token_type": "access",
-        "exp": int(time.time()) + 300,
-        "user_id": user_id,
-        "role": role,
-        "agency_id": agency_id,
-    }
-    token = jwt.encode(payload, settings.JWT_SIGNING_KEY, algorithm="HS256")
+    token = issue_token(agency_id=agency_id, role=role, user_id=user_id)
     client = APIClient()
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
     return client, user_id
@@ -461,6 +453,133 @@ def test_visit_validation():
     missing_time = visit_body(str(client.id))
     del missing_time["scheduled_time"]
     assert manager.post(VISITS, missing_time, format="json").status_code == 400
+
+
+def test_visit_same_agent_same_slot_is_rejected():
+    client = make_client(AGENCY_A)
+    agent, _ = auth(AGENCY_A, role="agent")
+
+    created = agent.post(VISITS, visit_body(str(client.id)), format="json")
+    assert created.status_code == 201
+    detail = f"{VISITS}{created.json()['id']}/"
+
+    conflict = agent.post(VISITS, visit_body(str(client.id)), format="json")
+    assert conflict.status_code == 400
+    assert "Conflit d'horaire" in conflict.json()["non_field_errors"][0]
+
+    assert (
+        agent.patch(detail, {"status": "Confirmée"}, format="json").status_code == 200
+    )
+    conflict_confirmed = agent.post(
+        VISITS, visit_body(str(client.id)), format="json"
+    )
+    assert conflict_confirmed.status_code == 400
+
+
+def test_visit_same_agent_different_time_is_allowed():
+    client = make_client(AGENCY_A)
+    agent, _ = auth(AGENCY_A, role="agent")
+
+    first = agent.post(VISITS, visit_body(str(client.id)), format="json")
+    second = agent.post(
+        VISITS,
+        visit_body(str(client.id), scheduled_time="11:30"),
+        format="json",
+    )
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+
+def test_visit_different_agent_same_slot_is_allowed():
+    client = make_client(AGENCY_A)
+    agent_one, _ = auth(AGENCY_A, role="agent")
+    agent_two, _ = auth(AGENCY_A, role="agent")
+
+    first = agent_one.post(VISITS, visit_body(str(client.id)), format="json")
+    second = agent_two.post(VISITS, visit_body(str(client.id)), format="json")
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+
+def test_visit_different_agency_same_agent_and_slot_is_allowed():
+    client_a = make_client(AGENCY_A)
+    client_b = make_client(AGENCY_B, name="Client B", email="b@example.dz")
+    agent_a, shared_user_id = auth(AGENCY_A, role="agent")
+    agent_b, _ = auth(AGENCY_B, role="agent", user_id=shared_user_id)
+
+    first = agent_a.post(VISITS, visit_body(str(client_a.id)), format="json")
+    second = agent_b.post(VISITS, visit_body(str(client_b.id)), format="json")
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+
+def test_visit_cancelled_or_completed_does_not_block_new_visit():
+    client = make_client(AGENCY_A)
+    agent, _ = auth(AGENCY_A, role="agent")
+
+    cancelled_visit = agent.post(VISITS, visit_body(str(client.id)), format="json")
+    assert cancelled_visit.status_code == 201
+    cancelled_detail = f"{VISITS}{cancelled_visit.json()['id']}/"
+    assert (
+        agent.patch(cancelled_detail, {"status": "Annulée"}, format="json").status_code
+        == 200
+    )
+
+    completed_visit = agent.post(VISITS, visit_body(str(client.id)), format="json")
+    assert completed_visit.status_code == 201
+    completed_detail = f"{VISITS}{completed_visit.json()['id']}/"
+    assert (
+        agent.patch(
+            completed_detail, {"status": "Confirmée"}, format="json"
+        ).status_code
+        == 200
+    )
+    assert (
+        agent.patch(
+            completed_detail, {"status": "Terminée"}, format="json"
+        ).status_code
+        == 200
+    )
+
+    new_visit = agent.post(VISITS, visit_body(str(client.id)), format="json")
+    assert new_visit.status_code == 201
+
+
+def test_visit_update_without_changing_slot_is_allowed():
+    client = make_client(AGENCY_A)
+    agent, _ = auth(AGENCY_A, role="agent")
+    created = agent.post(VISITS, visit_body(str(client.id)), format="json").json()
+    detail = f"{VISITS}{created['id']}/"
+
+    updated = agent.patch(
+        detail,
+        {
+            "scheduled_date": "2026-12-20",
+            "scheduled_time": "10:30",
+            "notes": "Client prévenu",
+        },
+        format="json",
+    )
+    assert updated.status_code == 200
+    assert updated.json()["notes"] == "Client prévenu"
+
+
+def test_visit_update_to_occupied_slot_is_rejected():
+    client = make_client(AGENCY_A)
+    agent, _ = auth(AGENCY_A, role="agent")
+    first = agent.post(VISITS, visit_body(str(client.id)), format="json")
+    second = agent.post(
+        VISITS,
+        visit_body(str(client.id), scheduled_time="11:30"),
+        format="json",
+    )
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+    detail = f"{VISITS}{second.json()['id']}/"
+    conflict = agent.patch(detail, {"scheduled_time": "10:30"}, format="json")
+    assert conflict.status_code == 400
+    assert "Conflit d'horaire" in conflict.json()["non_field_errors"][0]
 
 
 def test_deleting_client_cascades_profiles_and_visits_only():

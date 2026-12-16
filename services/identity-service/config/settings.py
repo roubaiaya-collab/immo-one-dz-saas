@@ -14,6 +14,8 @@ from pathlib import Path
 import os
 from datetime import timedelta
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -136,15 +138,48 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
-JWT_SIGNING_KEY = os.environ.get(
-    "JWT_SIGNING_KEY", "immo-one-dz-dev-signing-key-change-in-production-2026"
-)
+JWT_ALGORITHM = "RS256"
+
+
+def _read_pem(env_content, env_path):
+    """Charge une clé PEM depuis le contenu ou un chemin d'environnement.
+
+    Aucun repli sur une clé HS256 n'existe : sans clé, la signature RS256
+    échoue explicitement au moment de l'émission du jeton.
+    """
+
+    content = os.environ.get(env_content, "").strip()
+    if content:
+        pem = content.replace("\\n", "\n")
+        return pem if pem.endswith("\n") else pem + "\n"
+
+    path_value = os.environ.get(env_path, "").strip()
+    if not path_value:
+        return ""
+
+    path = Path(path_value).expanduser()
+    if not path.is_absolute():
+        path = BASE_DIR / path
+
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ImproperlyConfigured(
+            f"Impossible de lire la clé JWT ({env_path})."
+        ) from exc
+
+
+# Identity signe avec la clé privée RSA et vérifie avec la clé publique.
+# Les clés ne sont jamais affichées ni journalisées.
+JWT_PRIVATE_KEY = _read_pem("JWT_PRIVATE_KEY", "JWT_PRIVATE_KEY_PATH")
+JWT_PUBLIC_KEY = _read_pem("JWT_PUBLIC_KEY", "JWT_PUBLIC_KEY_PATH")
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
-    "ALGORITHM": "HS256",
-    "SIGNING_KEY": JWT_SIGNING_KEY,
+    "ALGORITHM": JWT_ALGORITHM,
+    "SIGNING_KEY": JWT_PRIVATE_KEY,
+    "VERIFYING_KEY": JWT_PUBLIC_KEY,
 }
 
 # Nom et addresse diu service, utilisés pour l'inscription dans Consul.

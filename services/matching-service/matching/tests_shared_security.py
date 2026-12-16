@@ -79,6 +79,7 @@ class JWTDecodeTests(SimpleTestCase):
         self.assertEqual(user.agency_id, agency_id)
         self.assertEqual(user.role, ROLE_MANAGER)
         self.assertTrue(user.is_authenticated)
+        self.assertTrue(user.is_active)
         self.assertFalse(user.is_anonymous)
         self.assertEqual(user.pk, user_id)
 
@@ -118,9 +119,29 @@ class JWTDecodeTests(SimpleTestCase):
                 "user_id": str(uuid.uuid4()),
                 "agency_id": str(uuid.uuid4()),
                 "role": ROLE_AGENT,
+                "token_type": "access",
             },
             "not-an-rsa-key",
             algorithm="HS256",
+        )
+
+        with self.assertRaises(AuthenticationFailed):
+            decode_token(token)
+
+    def test_refresh_token_is_rejected(self):
+        with self.assertRaises(AuthenticationFailed):
+            decode_token(issue_token(token_type="refresh"))
+
+    def test_token_without_token_type_is_rejected(self):
+        token = jwt.encode(
+            {
+                "exp": future_exp(),
+                "user_id": str(uuid.uuid4()),
+                "agency_id": str(uuid.uuid4()),
+                "role": ROLE_AGENT,
+            },
+            PRIVATE_KEY_PEM,
+            algorithm="RS256",
         )
 
         with self.assertRaises(AuthenticationFailed):
@@ -154,6 +175,7 @@ class JWTDecodeTests(SimpleTestCase):
                 "exp": future_exp(),
                 "agency_id": str(uuid.uuid4()),
                 "role": ROLE_AGENT,
+                "token_type": "access",
             },
             PRIVATE_KEY_PEM,
             algorithm="RS256",
@@ -172,6 +194,7 @@ class JWTDecodeTests(SimpleTestCase):
                 "exp": future_exp(),
                 "user_id": str(uuid.uuid4()),
                 "agency_id": str(uuid.uuid4()),
+                "token_type": "access",
             },
             PRIVATE_KEY_PEM,
             algorithm="RS256",
@@ -195,6 +218,7 @@ class JWTDecodeTests(SimpleTestCase):
                         "exp": future_exp(),
                         **claims,
                         "agency_id": str(uuid.uuid4()),
+                        "token_type": "access",
                     },
                     PRIVATE_KEY_PEM,
                     algorithm="RS256",

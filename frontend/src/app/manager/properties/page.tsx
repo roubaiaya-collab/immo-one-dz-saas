@@ -64,9 +64,9 @@ const EMPTY_FORM: PropertyForm = {
 };
 
 const fieldClass =
-  "h-[34px] w-full rounded-[6px] border border-[#8D9AB2] bg-white px-2 text-[11px] text-[#142D56] outline-none focus:border-[#B58A3D]";
+  "h-[34px] w-full rounded-[6px] border border-[#8D9AB2] bg-white px-2 text-sm text-[#142D56] outline-none focus:border-[#B58A3D]";
 
-const labelClass = "mb-[4px] block text-[10px] text-[#687995]";
+const labelClass = "mb-[4px] block text-sm text-[#687995]";
 
 function fieldError(
   errors: Record<string, string[]>,
@@ -330,16 +330,16 @@ export default function PropertiesPage() {
     <div className="min-h-[calc(100vh-73px)] bg-[#F6F7EC] px-4 pb-8 pt-4 text-[#122954] md:px-[22px]">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-[20px] leading-tight font-bold text-black">
+          <h1 className="text-2xl leading-tight font-bold text-black">
             Biens immobiliers
           </h1>
 
-          <p className="mt-[3px] text-[8px] text-[#333]">
+          <p className="mt-[3px] text-sm text-[#333]">
             Catalogue des biens et suivi de leur statut.
           </p>
         </div>
 
-        <span className="rounded-full bg-[#122954] px-[24px] py-[7px] text-[10px] font-medium text-white">
+        <span className="rounded-full bg-[#122954] px-[24px] py-[7px] text-xs font-medium text-white">
           Manager
         </span>
       </div>
@@ -359,7 +359,7 @@ export default function PropertiesPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(active ? null : status)}
-                className={`cursor-pointer rounded-full px-[12px] py-[3px] text-[7px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AD833C] ${STATUS_STYLE[status]} ${
+                className={`cursor-pointer rounded-full px-[12px] py-[3px] text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AD833C] ${STATUS_STYLE[status]} ${
                   active ? "ring-2 ring-[#122954]" : ""
                 }`}
               >
@@ -372,7 +372,7 @@ export default function PropertiesPage() {
         <button
           type="button"
           onClick={openCreateForm}
-          className="flex h-[28px] cursor-pointer items-center gap-1 rounded-full bg-[#122954] px-[16px] text-[9px] font-medium text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AD833C]"
+          className="flex h-[28px] cursor-pointer items-center gap-1 rounded-full bg-[#122954] px-[16px] text-sm font-medium text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AD833C]"
         >
           <Plus size={12} />
           Ajouter un bien
@@ -399,9 +399,9 @@ export default function PropertiesPage() {
       )}
 
       <section className="min-h-[430px] overflow-x-auto rounded-[8px] bg-[#F6F7EC] shadow-[0_1px_5px_rgba(0,0,0,0.12)]">
-        <table className="w-full min-w-[820px] border-collapse text-[8px]">
+        <table className="w-full min-w-[820px] border-collapse text-sm">
           <thead>
-            <tr className="text-left text-[#555]">
+            <tr className="text-left text-xs text-[#555]">
               <th className="h-[30px] pl-3 font-normal">Réf.</th>
               <th className="font-normal">Type</th>
               <th className="font-normal">Zone</th>
@@ -431,7 +431,7 @@ export default function PropertiesPage() {
                   <td className="h-[45px] pl-3 font-bold text-[#122954]">
                     <span className="block">{property.reference}</span>
                     {property.photoCount > 0 && (
-                      <span className="text-[7px] font-normal text-[#687995]">
+                      <span className="text-xs font-normal text-[#687995]">
                         {property.photoCount} photo(s)
                       </span>
                     )}
@@ -469,7 +469,7 @@ export default function PropertiesPage() {
                             : property.id,
                         )
                       }
-                      className={`cursor-pointer rounded-full px-[10px] py-[3px] text-[7px] ${STATUS_STYLE[property.status]} disabled:opacity-60`}
+                      className={`cursor-pointer rounded-full px-[10px] py-[3px] text-xs ${STATUS_STYLE[property.status]} disabled:opacity-60`}
                     >
                       {property.status} ▾
                     </button>
@@ -490,7 +490,7 @@ export default function PropertiesPage() {
                                 option.value,
                               )
                             }
-                            className={`rounded-full px-3 py-2 text-left text-[9px] hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${
+                            className={`rounded-full px-3 py-2 text-left text-sm hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${
                               STATUS_STYLE[option.label]
                             }`}
                           >
@@ -558,12 +558,12 @@ export default function PropertiesPage() {
             onSubmit={handleSubmit}
             className="max-h-[92vh] w-full max-w-[560px] overflow-y-auto rounded-xl bg-white p-5 shadow-xl"
           >
-            <h2 className="mb-4 text-[16px] font-bold text-[#142D56]">
+            <h2 className="mb-4 text-lg font-bold text-[#142D56]">
               {editing ? "Modifier un bien" : "Ajouter un bien"}
             </h2>
 
             {editing && (
-              <p className="mb-3 text-[10px] text-[#687995]">
+              <p className="mb-3 text-xs text-[#687995]">
                 Agent responsable : {editing.agent ?? "—"} ·{" "}
                 {editing.photoCount} photo(s)
               </p>
@@ -584,7 +584,7 @@ export default function PropertiesPage() {
                   className={fieldClass}
                 />
                 {fieldError(formErrors, "reference") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "reference")}
                   </p>
                 )}
@@ -608,7 +608,7 @@ export default function PropertiesPage() {
                   ))}
                 </select>
                 {fieldError(formErrors, "property_type") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "property_type")}
                   </p>
                 )}
@@ -632,7 +632,7 @@ export default function PropertiesPage() {
                   ))}
                 </select>
                 {fieldError(formErrors, "transaction_type") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "transaction_type")}
                   </p>
                 )}
@@ -655,7 +655,7 @@ export default function PropertiesPage() {
                   className={fieldClass}
                 />
                 {fieldError(formErrors, "price") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "price")}
                   </p>
                 )}
@@ -675,7 +675,7 @@ export default function PropertiesPage() {
                   className={fieldClass}
                 />
                 {fieldError(formErrors, "address") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "address")}
                   </p>
                 )}
@@ -695,7 +695,7 @@ export default function PropertiesPage() {
                   className={fieldClass}
                 />
                 {fieldError(formErrors, "city") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "city")}
                   </p>
                 )}
@@ -714,7 +714,7 @@ export default function PropertiesPage() {
                   className={fieldClass}
                 />
                 {fieldError(formErrors, "zone") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "zone")}
                   </p>
                 )}
@@ -738,7 +738,7 @@ export default function PropertiesPage() {
                   ))}
                 </select>
                 {fieldError(formErrors, "status") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "status")}
                   </p>
                 )}
@@ -759,7 +759,7 @@ export default function PropertiesPage() {
                   className={fieldClass}
                 />
                 {fieldError(formErrors, "surface") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "surface")}
                   </p>
                 )}
@@ -780,7 +780,7 @@ export default function PropertiesPage() {
                   className={fieldClass}
                 />
                 {fieldError(formErrors, "rooms") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "rooms")}
                   </p>
                 )}
@@ -801,7 +801,7 @@ export default function PropertiesPage() {
                   className={fieldClass}
                 />
                 {fieldError(formErrors, "bedrooms") && (
-                  <p className="mt-1 text-[10px] text-red-600">
+                  <p className="mt-1 text-xs text-red-600">
                     {fieldError(formErrors, "bedrooms")}
                   </p>
                 )}
@@ -819,7 +819,7 @@ export default function PropertiesPage() {
                     type="button"
                     disabled={archivingId === editing.id}
                     onClick={() => void handleArchive(editing)}
-                    className="flex items-center gap-1 rounded-full border border-red-300 px-3 py-2 text-[10px] text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    className="flex items-center gap-1 rounded-full border border-red-300 px-3 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
                   >
                     <Archive size={12} />
                     Archiver
@@ -831,7 +831,7 @@ export default function PropertiesPage() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="h-[32px] cursor-pointer rounded-full border border-[#B58A3D] px-4 text-[11px] text-[#142D56] hover:bg-[#F7F2E8]"
+                  className="h-[32px] cursor-pointer rounded-full border border-[#B58A3D] px-4 text-sm text-[#142D56] hover:bg-[#F7F2E8]"
                 >
                   Annuler
                 </button>
@@ -839,7 +839,7 @@ export default function PropertiesPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-[32px] cursor-pointer rounded-full bg-[#122954] px-5 text-[11px] font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-[32px] cursor-pointer rounded-full bg-[#122954] px-5 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving
                     ? "Enregistrement..."

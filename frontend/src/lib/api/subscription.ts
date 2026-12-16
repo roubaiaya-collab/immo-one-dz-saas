@@ -1,61 +1,104 @@
-import {
-  MOCK_SUBSCRIPTION,
-  addMockPlanRequest,
-} from "@/app/admin/subscription/mock";
+import { bffRequest } from "./bff-client";
 
-import type { SubscriptionData } from "@/app/admin/subscription/types";
-
-const USE_MOCK = true;
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-async function request<T>(
-  path: string,
-  options?: RequestInit
-): Promise<T> {
-  if (!API_URL) {
-    throw new Error("API URL non configurée.");
-  }
-
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-    },
-    ...options,
-  });
-
-  if (!response.ok) {
-    throw new Error(`Erreur ${response.status}`);
-  }
-
-  return response.json() as Promise<T>;
+export interface SubscriptionPlan {
+  id: string;
+  code: string;
+  name: string;
+  price: number;
+  maxAgents: number;
+  maxProperties: number;
 }
 
-export async function getSubscription(): Promise<SubscriptionData> {
-  if (USE_MOCK || !API_URL) {
-    return MOCK_SUBSCRIPTION;
-  }
+export type PaymentStatus = "pending" | "paid" | "failed";
 
-  return request<SubscriptionData>("/admin/subscription");
+export interface SubscriptionPayment {
+  id: string;
+  planCode: string;
+  planName: string;
+  amount: number;
+  status: string;
+  provider: string;
+  invoiceNumber: string;
+  createdAt: string | null;
+  paidAt: string | null;
 }
 
-export async function requestPlan(planId: string): Promise<void> {
-  if (USE_MOCK || !API_URL) {
-    const plan = MOCK_SUBSCRIPTION.plans.find(
-      (item) => item.id === planId
-    );
+export interface SubscriptionOverview {
+  subscribed: boolean;
+  plan: SubscriptionPlan | null;
+  startedAt: string | null;
+  endsAt: string | null;
+  activeAgents: number;
+  plans: SubscriptionPlan[];
+  payments: SubscriptionPayment[];
+}
 
-    if (!plan) {
-      throw new Error("Forfait introuvable.");
-    }
+export type PaymentOutcome = "success" | "failure";
 
-    addMockPlanRequest(plan.name);
+export const PAYMENT_STATUS_LABELS: Record<string, string> = {
+  pending: "En attente",
+  paid: "Payé",
+  failed: "Échoué",
+};
 
-    return;
-  }
+const DZD = new Intl.NumberFormat("fr-DZ", {
+  style: "currency",
+  currency: "DZD",
+  maximumFractionDigits: 0,
+});
 
-  await request("/admin/subscription/request", {
+const DATE = new Intl.DateTimeFormat("fr-DZ", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+});
+
+export function formatPrice(amount: number): string {
+  return DZD.format(Number.isFinite(amount) ? amount : 0);
+}
+
+export function formatDate(value: string | null): string {
+  if (!value) return "-";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "-" : DATE.format(date);
+}
+
+/** Pourcentage d'agents actifs par rapport à la limite du forfait. */
+export function agentUsagePercent(
+  activeAgents: number,
+  maxAgents: number,
+): number {
+  if (maxAgents <= 0) return 0;
+  return Math.min(100, Math.round((activeAgents / maxAgents) * 100));
+}
+
+export async function getSubscriptionOverview(): Promise<SubscriptionOverview> {
+  return bffRequest<SubscriptionOverview>("/api/subscription");
+}
+
+/** Ouvre une tentative de paiement (aucun montant n'est envoyé). */
+export async function requestPlan(
+  planCode: string,
+): Promise<SubscriptionPayment> {
+  return bffRequest<SubscriptionPayment>("/api/subscription", {
     method: "POST",
-    body: JSON.stringify({ planId }),
+    body: JSON.stringify({ plan: planCode }),
   });
+}
+
+/**
+ * Finalise la tentative avec le fournisseur simulé d'Identity. L'activation
+ * réelle est décidée par Identity, jamais par l'interface.
+ */
+export async function simulatePlanPayment(
+  paymentId: string,
+  outcome: PaymentOutcome,
+): Promise<SubscriptionPayment> {
+  return bffRequest<SubscriptionPayment>(
+    `/api/subscription/payments/${paymentId}/simulate`,
+    {
+      method: "POST",
+      body: JSON.stringify({ result: outcome }),
+    },
+  );
 }

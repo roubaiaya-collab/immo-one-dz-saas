@@ -58,6 +58,11 @@ class JWTUser:
         return False
 
     @property
+    def is_active(self) -> bool:
+        """Compatibility with consumers expecting an active account."""
+        return True
+
+    @property
     def pk(self) -> uuid.UUID:
         return self.user_id
 
@@ -126,6 +131,9 @@ def decode_token(token: str) -> JWTUser:
         raise AuthenticationFailed("Token has expired.")
     except jwt.InvalidTokenError:
         raise AuthenticationFailed("Invalid token.")
+
+    if payload.get("token_type") != "access":
+        raise AuthenticationFailed("Only access tokens are accepted.")
 
     user_id = _parse_uuid_claim(payload.get("user_id"), "user_id")
 

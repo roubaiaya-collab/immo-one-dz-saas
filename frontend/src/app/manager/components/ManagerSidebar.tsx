@@ -12,7 +12,9 @@ const ITEMS = [
   { label: "Statistiques", href: "/manager/statistics" },
   { label: "Biens immobiliers", href: "/manager/properties" },
   { label: "Clients et demandes", href: "/manager/clients" },
+  { label: "Recommandations IA", href: "/manager/recommendations" },
   { label: "Visites et calendrier", href: "/manager/visits" },
+  { label: "Interactions et tâches", href: "/manager/interactions" },
 ];
 
 export default function ManagerSidebar() {
@@ -30,7 +32,7 @@ export default function ManagerSidebar() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex h-[34px] items-center rounded-[5px] px-[14px] text-[11px] font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#AD833C] ${
+            className={`flex h-[34px] items-center rounded-[5px] px-[14px] text-sm font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#AD833C] ${
               active
                 ? "bg-[#122954] text-white"
                 : "text-[#555] hover:bg-[#EAEAEA]"

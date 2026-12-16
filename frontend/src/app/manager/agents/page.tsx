@@ -3,227 +3,184 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
-  getAgentActivity,
-  getAgentsOverview,
-  completeFollowUp,
-} from "@/lib/agents";
-
-import type {
-  Agent,
-  AgentActivity,
-  AgentsOverview,
-  FollowUp,
-} from "./types";
+  Eye,
+  Lock,
+  RefreshCw,
+  Search,
+  Users,
+  X,
+} from "lucide-react";
 
 import {
-  X,
-  Eye,
-  CheckCircle,
-  Clock,
-  RefreshCw,
-} from "lucide-react";
+  filterEmployees,
+  formatMemberSince,
+  getManagerEmployees,
+  summarizeEmployees,
+} from "@/lib/agents";
+import { ROLE_LABEL } from "@/lib/auth/roles";
+
+import type {
+  EmployeeStatusFilter,
+  ManagerEmployee,
+  ManagerEmployeesData,
+} from "./types";
 
 const card =
   "rounded-[8px] bg-[#F6F7EC] shadow-[0_1px_5px_rgba(0,0,0,0.12)]";
 
-export default function AgentPage() {
-  const [overview, setOverview] =
-    useState<AgentsOverview | null>(null);
+const filterClass =
+  "rounded-md border border-[#D8D5C8] bg-white px-2 py-1 text-sm text-[#122954] outline-none focus:border-[#B58A3D]";
 
-  const [activity, setActivity] =
-    useState<AgentActivity | null>(null);
+const ROLE_OPTIONS = [
+  { value: "all", label: "Tous les rôles" },
+  { value: "admin", label: ROLE_LABEL.admin },
+  { value: "manager", label: ROLE_LABEL.manager },
+  { value: "agent", label: ROLE_LABEL.agent },
+] as const;
 
-  const [selected, setSelected] =
-    useState<Agent | null>(null);
+const STATUS_OPTIONS: ReadonlyArray<{
+  value: EmployeeStatusFilter;
+  label: string;
+}> = [
+  { value: "all", label: "Tous les statuts" },
+  { value: "active", label: "Actifs" },
+  { value: "inactive", label: "Désactivés" },
+];
 
-  const [detailsAgent, setDetailsAgent] =
-    useState<Agent | null>(null);
-
-  const [detailsFollowUp, setDetailsFollowUp] =
-    useState<FollowUp | null>(null);
-
-  const [filterAgent, setFilterAgent] =
-    useState("all");
-
+export default function ManagerAgentsPage() {
+  const [data, setData] = useState<ManagerEmployeesData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [activityLoading, setActivityLoading] =
-    useState(false);
+  const [query, setQuery] = useState("");
+  const [role, setRole] = useState("all");
+  const [status, setStatus] = useState<EmployeeStatusFilter>("all");
 
-  const [completingId, setCompletingId] =
-    useState<string | null>(null);
+  const [details, setDetails] = useState<ManagerEmployee | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
 
-  const loadActivity = useCallback(
-    async (agent: Agent) => {
-      setSelected(agent);
-      setActivityLoading(true);
-
-      try {
-        const result = await getAgentActivity(
-          agent.id,
-          agent.name
-        );
-
-        setActivity(result);
-      } catch {
-        setActivity(null);
-      } finally {
-        setActivityLoading(false);
-      }
-    },
-    []
-  );
-
-  const loadOverview = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async () => {
     setError(null);
 
     try {
-      const data = await getAgentsOverview();
-
-      setOverview(data);
-
-      if (data.agents.length > 0) {
-        await loadActivity(data.agents[0]);
-      } else {
-        setSelected(null);
-        setActivity(null);
-      }
+      const result = await getManagerEmployees();
+      setData(result);
+      setUpdatedAt(new Date().toLocaleTimeString("fr-FR"));
     } catch (err) {
       setError(
-        err instanceof Error
+        err instanceof Error && err.message
           ? err.message
-          : "Impossible de charger les données."
+          : "Impossible de charger l'équipe de l'agence.",
       );
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  }, [loadActivity]);
+  }, []);
 
   useEffect(() => {
-    loadOverview();
-  }, [loadOverview]);
+    void load();
+  }, [load]);
 
-  const filteredAgents = useMemo(() => {
-    if (!overview) return [];
+  const employees = useMemo(() => data?.employees ?? [], [data]);
 
-    if (filterAgent === "all") {
-      return overview.agents;
-    }
+  const visibleEmployees = useMemo(
+    () => filterEmployees(employees, { query, role, status }),
+    [employees, query, role, status],
+  );
 
-    return overview.agents.filter(
-      (agent) => agent.id === filterAgent
-    );
-  }, [overview, filterAgent]);
+  const summary = useMemo(() => summarizeEmployees(employees), [employees]);
 
-  const stats = overview?.stats;
+  const cards = [
+    {
+      label: "Effectif total",
+      value: summary.total,
+      sub: `${summary.active} compte(s) actif(s)`,
+      highlight: true,
+    },
+    {
+      label: "Agents",
+      value: summary.agents,
+      sub: "comptes agent",
+    },
+    {
+      label: "Managers",
+      value: summary.managers,
+      sub: "comptes manager",
+    },
+    {
+      label: "Comptes désactivés",
+      value: summary.inactive,
+      sub: "connexion bloquée",
+    },
+  ];
 
-  const statCards = stats
-    ? [
-        {
-          label: "Clients suivis",
-          value: stats.clientsSuivis,
-          sub: `+${stats.nouveauxProspects} nouveaux prospects`,
-          highlight: true,
-        },
-        {
-          label: "Biens gérés",
-          value: stats.biensGeres,
-          sub: `${stats.biensDisponibles} disponibles`,
-        },
-        {
-          label: "Visites réalisées",
-          value: stats.visitesRealisees,
-          sub: "ce mois",
-        },
-        {
-          label: "Transactions conclues",
-          value: stats.transactionsConclues,
-          sub: `${stats.ventes} ventes · ${stats.locations} locations`,
-        },
-      ]
-    : [];
-
-  async function handleCompleteFollowUp(id: string) {
-    if (!overview) return;
-
-    setCompletingId(id);
-
-    try {
-      await completeFollowUp(id);
-
-      setOverview((previous) => {
-        if (!previous) return previous;
-
-        return {
-          ...previous,
-          followUps: previous.followUps.map((item) =>
-            item.id === id
-              ? { ...item, status: "completed" }
-              : item
-          ),
-        };
-      });
-    } catch (err) {
-      alert(
-        err instanceof Error
-          ? err.message
-          : "Impossible de terminer cette relance."
-      );
-    } finally {
-      setCompletingId(null);
-    }
+  function refresh() {
+    if (data) setRefreshing(true);
+    else setLoading(true);
+    void load();
   }
-
-  const pendingFollowUps =
-    overview?.followUps.filter(
-      (item) => item.status === "pending"
-    ) ?? [];
-
-  const completedFollowUps =
-    overview?.followUps.filter(
-      (item) => item.status === "completed"
-    ) ?? [];
 
   return (
     <div className="min-h-[calc(100vh-73px)] bg-[#F6F7EC] px-4 pb-8 pt-4 text-[#122954] md:px-[20px]">
-
       {/* Heading */}
 
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-[20px] leading-tight font-bold">
-            Suivi des agents
+          <h1 className="text-2xl leading-tight font-bold">
+            Équipe de l&apos;agence
           </h1>
 
-          <p className="mt-[3px] text-[8px] text-[#333]">
-            Clients, biens, visites, transactions et relances de chaque agent.
+          <p className="mt-[3px] text-sm text-[#333]">
+            Employés rattachés à votre agence, leur rôle et leur statut de
+            connexion.
           </p>
         </div>
 
-        <span className="rounded-full bg-[#122954] px-[22px] py-[6px] text-[10px] font-medium text-white">
+        <span className="rounded-full bg-[#122954] px-[22px] py-[6px] text-xs font-medium text-white">
           Manager
         </span>
       </div>
 
+      {/* Consultation seule */}
+
+      {data && !data.canManage && (
+        <div className="mb-3 flex items-start gap-2 rounded-[8px] border border-[#E4D9BE] bg-[#FBF7EC] px-3 py-2 text-sm text-[#7A5A1E]">
+          <Lock
+            size={12}
+            className="mt-[1px] shrink-0"
+            aria-hidden="true"
+          />
+
+          <p>
+            Consultation seule : la création, la modification et
+            l&apos;activation des comptes employés sont réservées à
+            l&apos;administrateur de l&apos;agence.
+          </p>
+        </div>
+      )}
+
       {/* Loading */}
 
       {loading && (
-        <p className="text-xs text-[#555]">
-          Chargement…
+        <p className="text-xs text-[#555]" role="status">
+          Chargement de l&apos;équipe…
         </p>
       )}
 
-      {/* Error */}
+      {/* Error without data */}
 
-      {error && (
-        <div className="flex flex-wrap items-center gap-3 text-xs text-red-600">
+      {!loading && error && !data && (
+        <div
+          className="flex flex-wrap items-center gap-3 text-xs text-red-600"
+          role="alert"
+        >
           <span>{error}</span>
 
           <button
             type="button"
-            onClick={loadOverview}
+            onClick={refresh}
             className="flex cursor-pointer items-center gap-1 rounded-full border border-[#B58A3D] px-3 py-1 text-[#142D56] hover:bg-[#F7F2E8]"
           >
             <RefreshCw size={12} />
@@ -232,355 +189,257 @@ export default function AgentPage() {
         </div>
       )}
 
-      {!loading && !error && overview && (
+      {/* Error while keeping previous data */}
+
+      {!loading && error && data && (
+        <div
+          className="mb-3 flex flex-wrap items-center gap-3 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600"
+          role="alert"
+        >
+          <span>{error}</span>
+
+          <button
+            type="button"
+            onClick={refresh}
+            className="flex cursor-pointer items-center gap-1 rounded-full border border-[#B58A3D] px-3 py-1 text-[#142D56] hover:bg-[#F7F2E8]"
+          >
+            <RefreshCw size={12} />
+            Réessayer
+          </button>
+        </div>
+      )}
+
+      {!loading && data && (
         <>
           {/* Statistics cards */}
 
           <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-            {statCards.map((s) => (
+            {cards.map((summaryCard) => (
               <div
-                key={s.label}
+                key={summaryCard.label}
                 className={`rounded-[8px] px-3 py-[9px] shadow-[0_1px_5px_rgba(0,0,0,0.12)] ${
-                  s.highlight
+                  summaryCard.highlight
                     ? "bg-[#AD833C] text-white"
                     : "bg-[#F6F7EC] text-[#122954]"
                 }`}
               >
-                <p className="text-[9px] font-medium">
-                  {s.label}
+                <p className="text-xs font-medium">
+                  {summaryCard.label}
                 </p>
 
-                <p className="mt-[3px] text-[22px] leading-none font-bold">
-                  {s.value}
+                <p className="mt-[3px] text-2xl leading-none font-bold">
+                  {summaryCard.value}
                 </p>
 
-                <p className="mt-[6px] text-[7px] opacity-90">
-                  {s.sub}
+                <p className="mt-[6px] text-xs opacity-90">
+                  {summaryCard.sub}
                 </p>
               </div>
             ))}
           </div>
 
-          {/* Performance + Follow-ups */}
+          {/* Search and filters */}
 
-          <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-[2.4fr_1fr]">
+          <div
+            className={`${card} mb-3 flex flex-col gap-2 p-3 md:flex-row md:items-center`}
+          >
+            <div className="relative flex-1">
+              <Search
+                size={12}
+                className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#687995]"
+                aria-hidden="true"
+              />
 
-            {/* Performance */}
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Rechercher un nom, un identifiant ou un e-mail"
+                aria-label="Rechercher un employé"
+                className={`${filterClass} w-full pl-7`}
+              />
+            </div>
 
-            <section className={`${card} overflow-x-auto p-3`}>
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[11px] font-bold">
-                  Performance par agent
-                </h2>
-
-                <select
-                  value={filterAgent}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setFilterAgent(value);
-
-                    if (value !== "all") {
-                      const agent = overview.agents.find(
-                        (item) => item.id === value
-                      );
-
-                      if (agent) loadActivity(agent);
-                    }
-                  }}
-                  className="rounded-md border border-[#D8D5C8] bg-white px-2 py-1 text-[9px] outline-none"
-                >
-                  <option value="all">
-                    Tous les agents
-                  </option>
-
-                  {overview.agents.map((agent) => (
-                    <option
-                      key={agent.id}
-                      value={agent.id}
-                    >
-                      {agent.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <table className="w-full min-w-[480px] border-collapse text-[8px]">
-                <thead>
-                  <tr className="text-left text-[#555]">
-                    <th className="py-1 font-normal">Agent</th>
-                    <th className="py-1 font-normal">Clients</th>
-                    <th className="py-1 font-normal">Biens</th>
-                    <th className="py-1 font-normal">Visites</th>
-                    <th className="py-1 font-normal">Transactions</th>
-                    <th className="py-1 font-normal">Relances</th>
-                    <th className="py-1 font-normal">Conversion</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {filteredAgents.map((agent, index) => {
-                    const isSelected =
-                      selected?.id === agent.id;
-
-                    const conversion =
-                      agent.visites > 0
-                        ? Number(
-                            (
-                              (agent.transactions /
-                                agent.visites) *
-                              100
-                            ).toFixed(1)
-                          )
-                        : 0;
-
-                    return (
-                      <tr
-                        key={agent.id}
-                        aria-selected={isSelected}
-                        className={`hover:bg-[#EAEBDD] ${
-                          isSelected
-                            ? "bg-[#E8E5D2]"
-                            : index % 2 === 1
-                              ? "bg-[#EFF0E4]"
-                              : ""
-                        }`}
-                      >
-                        <td className="h-[34px] pl-1 font-semibold">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              loadActivity(agent);
-                              setDetailsAgent(agent);
-                            }}
-                            className="cursor-pointer text-left text-[#142D56] underline decoration-[#B58A3D] underline-offset-2 hover:text-[#AD833C]"
-                          >
-                            {agent.name}
-                          </button>
-                        </td>
-
-                        <td>{agent.clients}</td>
-                        <td>{agent.biens}</td>
-                        <td>{agent.visites}</td>
-                        <td>{agent.transactions}</td>
-                        <td>{agent.relances}</td>
-
-                        <td>
-                          <span className="rounded-full bg-[#CDEFD0] px-[10px] py-[3px] text-[7px] text-[#2E8B3E]">
-                            {conversion} %
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-
-                  {filteredAgents.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="h-[34px] pl-1 text-[#555]"
-                      >
-                        Aucun agent disponible.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </section>
-
-            {/* Follow-ups */}
-
-            <section className={`${card} p-3`}>
-              <h2 className="mb-3 text-[11px] font-bold">
-                Relances en cours
-              </h2>
-
-              <div className="flex flex-col gap-3">
-                {overview.followUps.length === 0 && (
-                  <p className="text-[8px] text-[#555]">
-                    Aucune relance disponible.
-                  </p>
-                )}
-
-                {overview.followUps.map((followUp) => (
-                  <div
-                    key={followUp.id}
-                    className="border-b border-[#E4E0D2] pb-3 last:border-0"
-                  >
-                    <p className="mb-[5px] text-[8px] text-[#333]">
-                      {followUp.title}
-                    </p>
-
-                    <div className="mb-2 flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-[10px] py-[3px] text-[7px] ${
-                          followUp.status === "completed"
-                            ? "bg-[#CDEFD0] text-[#2E8B3E]"
-                            : followUp.urgent
-                              ? "bg-[#FBE2A8] text-[#B8861B]"
-                              : "bg-[#EADFC3] text-[#AD833C]"
-                        }`}
-                      >
-                        {followUp.status === "completed" ? (
-                          <CheckCircle size={10} />
-                        ) : (
-                          <Clock size={10} />
-                        )}
-
-                        {followUp.status === "completed"
-                          ? "Terminée"
-                          : followUp.when}
-                      </span>
-
-                      {followUp.status === "pending" &&
-                        followUp.urgent && (
-                          <span className="text-[7px] text-red-500">
-                            Urgente
-                          </span>
-                        )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDetailsFollowUp(followUp)
-                        }
-                        className="flex cursor-pointer items-center gap-1 rounded-md border border-[#142D56] px-2 py-1 text-[7px] text-[#142D56] hover:bg-[#E8EAF0]"
-                      >
-                        <Eye size={10} />
-                        Voir détails
-                      </button>
-
-                      {followUp.status === "pending" && (
-                        <button
-                          type="button"
-                          disabled={completingId === followUp.id}
-                          onClick={() =>
-                            handleCompleteFollowUp(followUp.id)
-                          }
-                          className="flex cursor-pointer items-center gap-1 rounded-md bg-[#142D56] px-2 py-1 text-[7px] text-white hover:bg-[#263F68] disabled:opacity-50"
-                        >
-                          <CheckCircle size={10} />
-
-                          {completingId === followUp.id
-                            ? "En cours..."
-                            : "Terminer"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-3 text-[8px]">
-                <span className="text-[#AD833C]">
-                  En attente : {pendingFollowUps.length}
-                </span>
-
-                <span className="text-[#2E8B3E]">
-                  Terminées : {completedFollowUps.length}
-                </span>
-              </div>
-            </section>
-          </div>
-
-          {/* Agent activity */}
-
-          <section className={`${card} p-3`}>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[11px] font-bold">
-                {selected
-                  ? `${selected.name} · activité du mois`
-                  : "Activité du mois"}
-              </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="employee-role-filter" className="sr-only">
+                Filtrer par rôle
+              </label>
 
               <select
-                value={selected?.id ?? ""}
-                onChange={(e) => {
-                  const agent = overview.agents.find(
-                    (item) => item.id === e.target.value
-                  );
-
-                  if (agent) loadActivity(agent);
-                }}
-                className="rounded-md border border-[#D8D5C8] bg-white px-2 py-1 text-[9px] outline-none"
+                id="employee-role-filter"
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
+                className={filterClass}
               >
-                <option value="" disabled>
-                  Choisir un agent
-                </option>
-
-                {overview.agents.map((agent) => (
-                  <option
-                    key={agent.id}
-                    value={agent.id}
-                  >
-                    {agent.name}
+                {ROLE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
               </select>
-            </div>
 
-            {activityLoading && (
-              <p className="text-[8px] text-[#555]">
-                Chargement…
-              </p>
-            )}
+              <label htmlFor="employee-status-filter" className="sr-only">
+                Filtrer par statut
+              </label>
 
-            {!activityLoading && activity && (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-4 md:grid-cols-4">
-                {(
-                  [
-                    ["Clients", activity.clients],
-                    ["Biens", activity.biens],
-                    ["Visites", activity.visites],
-                    ["Transactions", activity.transactions],
-                  ] as const
-                ).map(([title, items]) => (
-                  <div key={title}>
-                    <h3 className="mb-2 text-[9px] font-semibold text-[#AD833C]">
-                      {title}
-                    </h3>
-
-                    <ul className="flex flex-col gap-[14px] text-[8px] text-[#333]">
-                      {items.map((item, index) => (
-                        <li key={`${title}-${index}`}>
-                          {item}
-                        </li>
-                      ))}
-
-                      {items.length === 0 && (
-                        <li className="text-[#999]">
-                          Aucune activité.
-                        </li>
-                      )}
-                    </ul>
-                  </div>
+              <select
+                id="employee-status-filter"
+                value={status}
+                onChange={(event) =>
+                  setStatus(event.target.value as EmployeeStatusFilter)
+                }
+                className={filterClass}
+              >
+                {STATUS_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
                 ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={refresh}
+                disabled={refreshing}
+                className="flex cursor-pointer items-center gap-1 rounded-md border border-[#142D56] px-2 py-1 text-xs text-[#142D56] hover:bg-[#E8EAF0] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={12}
+                  className={refreshing ? "animate-spin" : undefined}
+                />
+                {refreshing ? "Actualisation…" : "Actualiser"}
+              </button>
+            </div>
+          </div>
+
+          {/* Employees table */}
+
+          <section className={`${card} overflow-x-auto p-3`}>
+            <table className="w-full min-w-[620px] border-collapse text-sm">
+              <thead>
+                <tr className="text-left text-xs text-[#555]">
+                  <th className="py-1 font-normal">Membre</th>
+                  <th className="py-1 font-normal">Rôle</th>
+                  <th className="py-1 font-normal">Statut</th>
+                  <th className="py-1 font-normal">Depuis le</th>
+                  <th className="py-1 pr-1 text-right font-normal">
+                    Détails
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {visibleEmployees.map((employee, index) => (
+                  <tr
+                    key={employee.id}
+                    className={`hover:bg-[#EAEBDD] ${
+                      index % 2 === 1 ? "bg-[#EFF0E4]" : ""
+                    }`}
+                  >
+                    <td className="h-[42px] pl-1 align-middle">
+                      <button
+                        type="button"
+                        onClick={() => setDetails(employee)}
+                        className="cursor-pointer text-left text-[#142D56] underline decoration-[#B58A3D] underline-offset-2 hover:text-[#AD833C]"
+                      >
+                        {employee.displayName}
+                      </button>
+
+                      <p className="text-xs text-[#687995]">
+                        {employee.email || employee.username}
+                      </p>
+                    </td>
+
+                    <td>
+                      <span className="rounded-full bg-[#E8EAF0] px-[10px] py-[3px] text-xs text-[#142D56]">
+                        {employee.roleLabel}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span
+                        className={`inline-flex items-center rounded-full px-[10px] py-[3px] text-xs ${
+                          employee.isActive
+                            ? "bg-[#CDEFD0] text-[#2E8B3E]"
+                            : "bg-[#F3D6D6] text-[#B03A3A]"
+                        }`}
+                      >
+                        {employee.isActive ? "Actif" : "Désactivé"}
+                      </span>
+                    </td>
+
+                    <td className="text-[#333]">
+                      {formatMemberSince(employee.dateJoined)}
+                    </td>
+
+                    <td className="pr-1 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setDetails(employee)}
+                        aria-label={`Voir les détails de ${employee.displayName}`}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#142D56] px-2 py-1 text-xs text-[#142D56] hover:bg-[#E8EAF0]"
+                      >
+                        <Eye size={10} />
+                        Voir
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {visibleEmployees.length === 0 && (
+              <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-[#555]">
+                <Users
+                  size={20}
+                  className="text-[#B58A3D]"
+                  aria-hidden="true"
+                />
+
+                <p>
+                  {employees.length === 0
+                    ? "Aucun employé n'est rattaché à votre agence."
+                    : "Aucun employé ne correspond à ces critères."}
+                </p>
               </div>
             )}
-
-            {!activityLoading && !activity && (
-              <p className="text-[8px] text-[#555]">
-                Aucune activité disponible.
-              </p>
-            )}
           </section>
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#687995]">
+            <span>
+              {visibleEmployees.length} employé(s) affiché(s) sur{" "}
+              {employees.length}
+            </span>
+
+            {updatedAt && (
+              <span>Dernière actualisation : {updatedAt}</span>
+            )}
+          </div>
         </>
       )}
 
-      {/* Agent details modal */}
+      {/* Employee details modal */}
 
-      {detailsAgent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-[420px] rounded-xl bg-[#F6F7EC] p-5 shadow-xl">
+      {details && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="employee-details-title"
+        >
+          <div className="w-full max-w-[440px] rounded-xl bg-[#F6F7EC] p-5 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#142D56]">
-                Détails de l'agent
+              <h2
+                id="employee-details-title"
+                className="text-lg font-bold text-[#142D56]"
+              >
+                Détails de l&apos;employé
               </h2>
 
               <button
                 type="button"
-                onClick={() => setDetailsAgent(null)}
+                onClick={() => setDetails(null)}
+                aria-label="Fermer"
                 className="cursor-pointer text-[#555] hover:text-red-500"
               >
                 <X size={18} />
@@ -588,105 +447,44 @@ export default function AgentPage() {
             </div>
 
             <h3 className="mb-3 text-lg font-bold text-[#AD833C]">
-              {detailsAgent.name}
+              {details.displayName}
             </h3>
 
-            <div className="grid grid-cols-2 gap-3">
+            <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {[
-                ["Clients", detailsAgent.clients],
-                ["Biens", detailsAgent.biens],
-                ["Visites", detailsAgent.visites],
-                ["Transactions", detailsAgent.transactions],
-                ["Relances", detailsAgent.relances],
+                ["Identifiant", details.username || "—"],
+                ["E-mail", details.email || "—"],
+                ["Rôle", details.roleLabel],
+                ["Statut", details.isActive ? "Actif" : "Désactivé"],
+                ["Depuis le", formatMemberSince(details.dateJoined)],
                 [
-                  "Conversion",
-                  `${
-                    detailsAgent.visites > 0
-                      ? (
-                          (detailsAgent.transactions /
-                            detailsAgent.visites) *
-                          100
-                        ).toFixed(1)
-                      : "0"
-                  } %`,
+                  "Compte",
+                  details.isActive
+                    ? "Connexion autorisée"
+                    : "Connexion bloquée",
                 ],
               ].map(([label, value]) => (
-                <div
-                  key={label}
-                  className="rounded-lg bg-white p-3"
-                >
-                  <p className="text-[9px] text-[#687995]">
-                    {label}
-                  </p>
+                <div key={label} className="rounded-lg bg-white p-3">
+                  <dt className="text-xs text-[#687995]">{label}</dt>
 
-                  <p className="mt-1 text-lg font-bold text-[#142D56]">
+                  <dd className="mt-1 text-sm font-semibold break-all text-[#142D56]">
                     {value}
-                  </p>
+                  </dd>
                 </div>
               ))}
-            </div>
+            </dl>
+
+            {!data?.canManage && (
+              <p className="mt-3 rounded-lg bg-[#FBF7EC] px-3 py-2 text-xs text-[#7A5A1E]">
+                La modification de ce compte est réservée à
+                l&apos;administrateur de l&apos;agence.
+              </p>
+            )}
 
             <button
               type="button"
-              onClick={() => setDetailsAgent(null)}
-              className="mt-4 w-full rounded-lg bg-[#142D56] py-2 text-xs text-white hover:bg-[#263F68]"
-            >
-              Fermer
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Follow-up details modal */}
-
-      {detailsFollowUp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-[380px] rounded-xl bg-[#F6F7EC] p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#142D56]">
-                Détails de la relance
-              </h2>
-
-              <button
-                type="button"
-                onClick={() => setDetailsFollowUp(null)}
-                className="cursor-pointer text-[#555] hover:text-red-500"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <h3 className="mb-3 text-sm font-semibold text-[#AD833C]">
-              {detailsFollowUp.title}
-            </h3>
-
-            <p className="mb-3 text-xs text-[#333]">
-              {detailsFollowUp.details ||
-                "Aucun détail supplémentaire disponible."}
-            </p>
-
-            <div className="mb-4 flex items-center gap-2 text-[10px]">
-              <span className="font-semibold">
-                Statut :
-              </span>
-
-              <span
-                className={`rounded-full px-3 py-1 ${
-                  detailsFollowUp.status === "completed"
-                    ? "bg-[#CDEFD0] text-[#2E8B3E]"
-                    : "bg-[#FBE2A8] text-[#B8861B]"
-                }`}
-              >
-                {detailsFollowUp.status === "completed"
-                  ? "Terminée"
-                  : "En attente"}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setDetailsFollowUp(null)}
-              className="w-full rounded-lg bg-[#142D56] py-2 text-xs text-white hover:bg-[#263F68]"
+              onClick={() => setDetails(null)}
+              className="mt-4 w-full rounded-lg bg-[#142D56] py-2 text-sm text-white hover:bg-[#263F68]"
             >
               Fermer
             </button>

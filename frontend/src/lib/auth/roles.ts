@@ -2,7 +2,7 @@ export type UserRole = "super_admin" | "admin" | "manager" | "agent";
 
 /** Page d'accueil de chaque rôle. */
 export const ROLE_HOME: Record<UserRole, string> = {
-  super_admin: "/admin",
+  super_admin: "/super-admin",
   admin: "/admin",
   manager: "/manager",
   agent: "/agent",
@@ -31,8 +31,11 @@ export function homeForRole(role: string): string {
 
 /** Rôles autorisés pour un chemin protégé, ou null si le chemin est public. */
 export function rolesForPath(pathname: string): UserRole[] | null {
+  if (pathname === "/super-admin" || pathname.startsWith("/super-admin/")) {
+    return ["super_admin"];
+  }
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    return ["super_admin", "admin"];
+    return ["admin"];
   }
   if (pathname === "/manager" || pathname.startsWith("/manager/")) {
     return ["manager"];

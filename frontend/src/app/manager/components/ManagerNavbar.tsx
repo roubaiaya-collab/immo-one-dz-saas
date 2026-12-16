@@ -10,7 +10,7 @@ const chango = Chango({ weight: "400", subsets: ["latin"] });
 export default function ManagerNavbar({ user }: { user: SessionUser }) {
   return (
     <header className="flex h-16 flex-none items-center gap-3 bg-[#122954] px-4 md:h-[73px] md:px-6">
-      <span className={`${chango.className} text-lg leading-none whitespace-nowrap text-white md:text-[17px]`}>
+      <span className={`${chango.className} text-lg leading-none whitespace-nowrap text-white`}>
         IMMO ONE DZ
       </span>
 
@@ -19,7 +19,7 @@ export default function ManagerNavbar({ user }: { user: SessionUser }) {
           type="search"
           placeholder="Search"
           aria-label="Rechercher"
-          className="h-[26px] w-full rounded-full bg-[#D9D9D9] pr-8 pl-3 text-[8px] text-[#122954] outline-none placeholder:text-[#555]"
+          className="h-[26px] w-full rounded-full bg-[#D9D9D9] pr-8 pl-3 text-xs text-[#122954] outline-none placeholder:text-[#555]"
         />
         <Search size={12} className="absolute top-[7px] right-3 text-[#122954]" />
       </label>
@@ -28,10 +28,10 @@ export default function ManagerNavbar({ user }: { user: SessionUser }) {
         <Bell size={16} className="text-white" aria-label="Notifications" />
 
         <div className="hidden text-right sm:block">
-          <p className="max-w-[160px] truncate text-[11px] font-semibold leading-tight text-white">
+          <p className="max-w-[160px] truncate text-sm font-semibold leading-tight text-white">
             {user.displayName}
           </p>
-          <p className="text-[9px] leading-tight text-white/60">
+          <p className="text-xs leading-tight text-white/60">
             {ROLE_LABEL[user.role]}
           </p>
         </div>

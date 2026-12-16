@@ -694,11 +694,11 @@ export default function ClientsPage() {
                     {client.name}
                   </p>
 
-                  <span className="mt-1 inline-block rounded-full bg-[#E8E4D4] px-2 py-0.5 text-[10px] font-semibold text-[#8A713D]">
+                  <span className="mt-1 inline-block rounded-full bg-[#E8E4D4] px-2 py-0.5 text-xs font-semibold text-[#8A713D]">
                     {client.typeLabel}
                   </span>
 
-                  <p className="mt-1 truncate text-[11px] text-[#687995]">
+                  <p className="mt-1 truncate text-xs text-[#687995]">
                     {client.email}
                   </p>
 
@@ -787,7 +787,7 @@ export default function ClientsPage() {
                 </div>
 
                 <span
-                  className={`w-fit rounded-full px-2 py-1 text-[11px] font-semibold ${followUpClass(
+                  className={`w-fit rounded-full px-2 py-1 text-xs font-semibold ${followUpClass(
                     client.followUpStatus,
                   )}`}
                 >

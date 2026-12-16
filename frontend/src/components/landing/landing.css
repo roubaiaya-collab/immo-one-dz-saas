@@ -1,0 +1,388 @@
+/*
+ * Styles de la page d'accueil publique.
+ *
+ * Isolation : tous les sélecteurs sont préfixés par `.landing-root` (ou
+ * `html:has(.landing-root)` pour le défilement), et les animations portent un
+ * nom `landing-*`. Aucune règle ne cible le `body`, les dashboards, la page de
+ * connexion ou un autre écran de l'application.
+ */
+
+.landing-root {
+  background-color: #f8f8ed;
+  color: #142b52;
+  font-family:
+    var(--font-geist-sans), "Segoe UI", "Tahoma", system-ui, -apple-system,
+    sans-serif;
+  line-height: 1.5;
+  /* Les décorations absolues ne doivent jamais créer de scroll horizontal. */
+  overflow-x: clip;
+}
+
+/*
+ * Version arabe : la pile système privilégie les polices qui prennent en
+ * charge l'écriture arabe. L'interlettrage est neutralisé car il nuit aux
+ * ligatures de l'écriture arabe.
+ */
+.landing-root[dir="rtl"] {
+  font-family:
+    "Segoe UI", Tahoma, "Noto Sans Arabic", "Arabic Typesetting", system-ui,
+    sans-serif;
+}
+
+.landing-root[dir="rtl"] *,
+.landing-root[dir="rtl"] *::before,
+.landing-root[dir="rtl"] *::after {
+  letter-spacing: normal;
+}
+
+/* Les éléments directionnels suivent le sens de lecture. */
+.landing-root[dir="rtl"] .motion-label-line,
+.landing-root[dir="rtl"] .scroll-progress {
+  transform-origin: right center;
+}
+
+.landing-root[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+/* Défilement doux et décalage d'ancrage uniquement quand l'accueil est monté. */
+html:has(.landing-root) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+.landing-root section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+.landing-root ::selection {
+  background: #b99a58;
+  color: #142b52;
+}
+
+.landing-root :focus-visible {
+  outline: 2px solid #b99a58;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing-root) {
+    scroll-behavior: auto;
+  }
+
+  .landing-root *,
+  .landing-root *::before,
+  .landing-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Les révélations au défilement restent entièrement visibles. */
+  .landing-root .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Animations (noms préfixés `landing-`, aucune collision globale)     */
+/* ------------------------------------------------------------------ */
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes landing-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -16px, 0) scale(1.04);
+  }
+}
+
+@keyframes landing-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes landing-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes landing-panel {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-label-line {
+  0%,
+  100% {
+    transform: scaleX(0.7);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes landing-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Fonds décoratifs de sections. */
+.landing-root .landing-hero-bg {
+  background-color: #f8f8ed;
+  background-image:
+    radial-gradient(
+      60rem 34rem at 85% -10%,
+      rgba(185, 154, 88, 0.1),
+      transparent 62%
+    ),
+    radial-gradient(
+      40rem 24rem at -5% 100%,
+      rgba(20, 43, 82, 0.05),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #f8f8ed 0%, #f2f3e7 100%);
+}
+
+.landing-root .landing-band-bg {
+  background-color: #10264a;
+  background-image:
+    radial-gradient(
+      30rem 18rem at 10% -10%,
+      rgba(231, 217, 184, 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      34rem 20rem at 94% 120%,
+      rgba(185, 154, 88, 0.16),
+      transparent 70%
+    ),
+    linear-gradient(135deg, #10264a 0%, #142b52 52%, #1b3765 100%);
+}
+
+.landing-root .landing-cta-bg {
+  background-color: #10264a;
+  background-image:
+    radial-gradient(
+      28rem 18rem at 15% -10%,
+      rgba(231, 217, 184, 0.14),
+      transparent 65%
+    ),
+    radial-gradient(
+      30rem 20rem at 90% 120%,
+      rgba(185, 154, 88, 0.2),
+      transparent 65%
+    ),
+    linear-gradient(150deg, #10264a 0%, #142b52 55%, #1b3765 100%);
+}
+
+.landing-root .landing-dots {
+  background-image: radial-gradient(
+    rgba(18, 41, 84, 0.22) 1px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+  -webkit-mask-image: radial-gradient(
+    circle at 35% 35%,
+    black,
+    transparent 72%
+  );
+  mask-image: radial-gradient(circle at 35% 35%, black, transparent 72%);
+}
+
+/* Barre de progression de lecture (amélioration progressive). */
+.landing-root .scroll-progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-root .scroll-progress {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    z-index: 1;
+    height: 2px;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, #ad833c, #e0be7a, #ad833c);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .landing-root .scroll-progress {
+      animation: landing-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-root .motion-rise {
+    animation: landing-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .landing-root .motion-delay-1 {
+    animation-delay: 80ms;
+  }
+  .landing-root .motion-delay-2 {
+    animation-delay: 160ms;
+  }
+  .landing-root .motion-delay-3 {
+    animation-delay: 240ms;
+  }
+  .landing-root .motion-delay-4 {
+    animation-delay: 320ms;
+  }
+  .landing-root .motion-delay-5 {
+    animation-delay: 400ms;
+  }
+
+  .landing-root .motion-float {
+    animation: landing-float 7s ease-in-out infinite;
+  }
+  .landing-root .motion-drift {
+    animation: landing-drift 14s ease-in-out infinite;
+  }
+  .landing-root .motion-drift-reverse {
+    animation: landing-drift 20s ease-in-out infinite reverse;
+  }
+  .landing-root .motion-glow {
+    animation: landing-glow 8s ease-in-out infinite;
+  }
+  .landing-root .motion-pulse {
+    animation: landing-pulse-soft 4.5s ease-in-out infinite;
+  }
+  .landing-root .motion-label-line {
+    transform-origin: left center;
+    animation: landing-label-line 4.5s ease-in-out infinite;
+  }
+
+  .landing-root .motion-panel {
+    animation: landing-panel 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Révélation pilotée par le défilement. Les navigateurs non compatibles
+     affichent simplement le contenu. */
+  @supports (animation-timeline: view()) {
+    .landing-root .reveal {
+      animation: landing-reveal 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+
+    .landing-root .reveal-late {
+      animation-range: entry 8% entry 52%;
+    }
+  }
+}
+
+/* Repli de révélation pour les navigateurs sans animations liées au
+   défilement. `reveal-js` n'est ajouté qu'après hydratation : sans JS le
+   contenu reste lisible. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-root .reveal.reveal-js {
+    opacity: 0;
+    transform: translateY(24px) scale(0.995);
+    transition:
+      opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .landing-root .reveal.reveal-js.is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Reflet discret au survol des boutons d'action. */
+.landing-root .cta-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.landing-root .cta-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 75%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.7s ease;
+}
+
+.landing-root .cta-shine:hover::after {
+  transform: translateX(130%);
+}
+
+@media print {
+  .landing-root .scroll-progress,
+  .landing-root .landing-dots {
+    display: none !important;
+  }
+}
