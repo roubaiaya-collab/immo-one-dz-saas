@@ -19,6 +19,11 @@ http:
       entryPoints: [web]
       service: matching
       priority: 90
+    
+    frontend:
+      rule: "PathPrefix(`/`)"
+      priority: 1
+      service: frontend-service
 
   middlewares:
     identity-strip:
@@ -41,3 +46,8 @@ http:
       loadBalancer:
         servers:
           - url: "http://100.69.122.14:8002"
+    
+    frontend:
+      loadBalancer:
+        servers:
+          - url: "http://100.108.45.65:3000"
