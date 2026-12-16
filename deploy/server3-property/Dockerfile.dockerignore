@@ -1,0 +1,7 @@
+**
+!shared
+!services/property-service
+**/__pycache__
+**/db.sqlite3
+**/.env
+**/.venv
