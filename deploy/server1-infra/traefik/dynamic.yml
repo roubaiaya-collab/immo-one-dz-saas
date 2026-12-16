@@ -13,4 +13,4 @@ http:
     identity:
       loadBalancer:
         servers:
-          - url: "http://192.168.100.33:8000"
+          - url: "http://host.docker.internal:8000"
