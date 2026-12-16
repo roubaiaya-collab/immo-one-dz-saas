@@ -1,0 +1,43 @@
+name: immo-infra
+services:
+  consul:
+    image: hashicorp/consul:1.20
+    container_name: immo-consul
+    command: agent -server -bootstrap-expect=1 -ui -client=0.0.0.0 -bind=0.0.0.0
+    ports:
+      - "8500:8500"
+    volumes:
+      - consul-data:/consul/data
+    restart: unless-stopped
+  traefik:
+    image: traefik:v3.2
+    container_name: immo-traefik
+    command:
+      - --api.dashboard=true
+      - --api.insecure=true
+      - --ping=true
+      - --entrypoints.web.address=:80
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+      - --providers.file.watch=true
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+    restart: unless-stopped
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: immo-rabbitmq
+    container_name: immo-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: immo
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in deploy/server1-infra/.env}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    restart: unless-stopped
+volumes:
+  consul-data:
+  rabbitmq-data:
