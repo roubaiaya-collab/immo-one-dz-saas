@@ -9,11 +9,10 @@ http:
       priority: 100
 
     property:
-      rule: "PathPrefix(`/property`)"
+      rule: "PathPrefix(/property)"
       entryPoints: [web]
-      middlewares: [property-strip]
       service: property
-      priority: 90
+      middlewares: [strip-property]
 
     matching:
       rule: "PathPrefix(`/matching`)"
@@ -34,10 +33,9 @@ http:
         prefixes:
           - "/identity"
 
-    property-strip:
+    strip-property:
       stripPrefix:
-        prefixes:
-          - "/property"
+        prefixes: ["/property"]
 
     strip-matching:
       stripPrefix:
