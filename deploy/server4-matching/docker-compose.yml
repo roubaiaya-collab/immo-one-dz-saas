@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - matching-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+  web:
+    build:
+      context: ../..
+      dockerfile: services/matching-service/Dockerfile
+    image: matching-service
+    env_file: .env
+    ports:
+      - "8002:8000"
+    volumes:
+      - ./jwt_public.pem:/run/keys/jwt_public.pem:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  consumer:
+    image: matching-service
+    command: python manage.py consume_property_events
+    env_file: .env
+    volumes:
+      - ./jwt_public.pem:/run/keys/jwt_public.pem:ro
+    depends_on:
+      - web
+    restart: unless-stopped
+volumes:
+  matching-db:
+

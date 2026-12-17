@@ -1,0 +1,8 @@
+frontend
+apps
+docs
+.git
+**/node_modules
+**/__pycache__
+deploy/**/.env
+deploy/**/*.pem

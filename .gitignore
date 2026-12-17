@@ -49,3 +49,6 @@ htmlcov/
 *.bak
 
 deploy/**/secrets/
+
+deploy/**/.env
+deploy/**/*.pem
