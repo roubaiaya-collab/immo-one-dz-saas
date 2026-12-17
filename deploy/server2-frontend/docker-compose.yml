@@ -1,0 +1,17 @@
+name: immo-frontend
+services:
+  frontend:
+    build:
+      context: ../../frontend
+      dockerfile: ../deploy/server2-frontend/Dockerfile
+    image: immo-frontend:local
+    container_name: immo-frontend
+    environment:
+      IDENTITY_API_URL: ${IDENTITY_API_URL:?set it in deploy/server2-frontend/.env}
+      PROPERTY_API_URL: ${PROPERTY_API_URL:?set it in deploy/server2-frontend/.env}
+      MATCHING_API_URL: ${MATCHING_API_URL:?set it in deploy/server2-frontend/.env}
+      SESSION_SECRET: ${SESSION_SECRET:?set it in deploy/server2-frontend/.env}
+      SESSION_COOKIE_SECURE: "false"
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
