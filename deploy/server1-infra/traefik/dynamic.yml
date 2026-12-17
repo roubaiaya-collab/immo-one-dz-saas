@@ -11,25 +11,38 @@ http:
     property:
       rule: "PathPrefix(`/property`)"
       entryPoints: [web]
+      middlewares: [property-strip]
       service: property
       priority: 90
 
     matching:
       rule: "PathPrefix(`/matching`)"
       entryPoints: [web]
+      middlewares: [strip-matching]
       service: matching
-      priority: 90
-    
+      priority: 80
+
     frontend:
       rule: "PathPrefix(`/`)"
+      entryPoints: [web]
       priority: 1
-      service: frontend-service
+      service: frontend
 
   middlewares:
     identity-strip:
       stripPrefix:
         prefixes:
           - "/identity"
+
+    property-strip:
+      stripPrefix:
+        prefixes:
+          - "/property"
+
+    strip-matching:
+      stripPrefix:
+        prefixes:
+          - "/matching"
 
   services:
     identity:
@@ -46,7 +59,7 @@ http:
       loadBalancer:
         servers:
           - url: "http://100.69.122.14:8002"
-    
+
     frontend:
       loadBalancer:
         servers:
