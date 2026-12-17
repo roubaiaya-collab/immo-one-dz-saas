@@ -1,0 +1,43 @@
+name: immo-property
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: property
+      POSTGRES_USER: property
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - property-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "property"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+  property:
+    build:
+      context: ../..
+      dockerfile: deploy/server3-property/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ALLOWED_HOSTS: localhost,127.0.0.1,${IP_S1},${IP_S3}
+      SERVICE_ADDRESS: ${IP_S3}
+      SERVICE_PORT: "8001"
+      CONSUL_URL: http://${IP_S1}:8500
+      IDENTITY_URL: http://${IP_S1}:8000
+      RABBITMQ_ENABLED: "1"
+      RABBITMQ_URL: amqp://immo:${RABBITMQ_PASSWORD}@${IP_S1}:5672/
+      JWT_PUBLIC_KEY_PATH: /run/keys/jwt_public.pem
+    volumes:
+      - ./secrets:/run/keys:ro
+      - property-media:/repo/services/property-service/media
+    ports:
+      - "8001:8001"
+    command: ["sh", "-c", "python manage.py migrate --noinput && (python manage.py consul_register || true) && exec gunicorn config.wsgi:application --bind 0.0.0.0:8001 --workers 2"]
+    restart: unless-stopped
+volumes:
+  property-db:
+  property-media:
