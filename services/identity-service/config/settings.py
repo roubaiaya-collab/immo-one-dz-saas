@@ -57,6 +57,7 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'config.urls'
+FORCE_SCRIPT_NAME = "/identity"
 
 TEMPLATES = [
     {
@@ -209,3 +210,4 @@ if os.environ.get("POSTGRES_HOST"):
             "PASSWORD": os.environ["POSTGRES_PASSWORD"],
         }
     }
+
