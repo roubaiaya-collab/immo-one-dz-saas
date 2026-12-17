@@ -9,9 +9,10 @@ http:
       priority: 100
 
     property:
-      rule: "PathPrefix(/property)"
+      rule: "PathPrefix(`/property`)"
       entryPoints: [web]
       service: property
+      priority: 10
       middlewares: [strip-property]
 
     matching:
